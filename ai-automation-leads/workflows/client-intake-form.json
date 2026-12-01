@@ -1,0 +1,533 @@
+{
+  "name": "AI Automation — Client Intake Form",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "طلب خدمة أتمتة وذكاء اصطناعي | AI Automation Request",
+        "formDescription": "اكتب لنا احتياجك وهنرد عليك خلال 24 ساعة بفكرة حل + البورتفوليو + عرض سعر مبدئي.\nTell us what you need — you'll get a solution idea, portfolio and an initial quote within 24 hours.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "الاسم / Full name",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "اسم الشركة / Company",
+              "fieldType": "text",
+              "requiredField": false,
+              "placeholder": "اختياري / optional"
+            },
+            {
+              "fieldLabel": "الإيميل / Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "واتساب / WhatsApp (with country code)",
+              "fieldType": "text",
+              "requiredField": false,
+              "placeholder": "+20 / +966 / +971 ..."
+            },
+            {
+              "fieldLabel": "الدولة / Country",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Egypt"
+                  },
+                  {
+                    "option": "Saudi Arabia"
+                  },
+                  {
+                    "option": "UAE"
+                  },
+                  {
+                    "option": "Kuwait"
+                  },
+                  {
+                    "option": "Qatar"
+                  },
+                  {
+                    "option": "Bahrain"
+                  },
+                  {
+                    "option": "Oman"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "المجال / Industry",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "E-commerce"
+                  },
+                  {
+                    "option": "Real estate"
+                  },
+                  {
+                    "option": "Healthcare / Clinics"
+                  },
+                  {
+                    "option": "Education"
+                  },
+                  {
+                    "option": "Marketing agency"
+                  },
+                  {
+                    "option": "Restaurants / F&B"
+                  },
+                  {
+                    "option": "Logistics"
+                  },
+                  {
+                    "option": "Finance / Accounting"
+                  },
+                  {
+                    "option": "SaaS / Tech"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "إيه الخدمة اللي محتاجها؟ / What do you need?",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Workflow automation (n8n / Make / Zapier)"
+                  },
+                  {
+                    "option": "AI chatbot / AI agent (WhatsApp, Web, Telegram)"
+                  },
+                  {
+                    "option": "CRM & sales automation"
+                  },
+                  {
+                    "option": "Document / data processing with AI"
+                  },
+                  {
+                    "option": "Reports & dashboards automation"
+                  },
+                  {
+                    "option": "Full digital transformation plan"
+                  },
+                  {
+                    "option": "Not sure — need consultation"
+                  }
+                ]
+              },
+              "multiselect": true
+            },
+            {
+              "fieldLabel": "الأدوات اللي بتستخدمها حاليًا / Tools you use today",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Google Workspace"
+                  },
+                  {
+                    "option": "Microsoft 365"
+                  },
+                  {
+                    "option": "Excel / Sheets"
+                  },
+                  {
+                    "option": "WhatsApp Business"
+                  },
+                  {
+                    "option": "HubSpot"
+                  },
+                  {
+                    "option": "Zoho"
+                  },
+                  {
+                    "option": "Salesforce"
+                  },
+                  {
+                    "option": "Odoo"
+                  },
+                  {
+                    "option": "Shopify / Salla / Zid"
+                  },
+                  {
+                    "option": "Notion"
+                  },
+                  {
+                    "option": "Slack"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "multiselect": true
+            },
+            {
+              "fieldLabel": "اشرح المشكلة أو العملية اللي عايز تأتمتها / Describe the process to automate",
+              "fieldType": "textarea",
+              "requiredField": true,
+              "placeholder": "مثال: بنرد على 200 رسالة واتساب يوميًا يدويًا وبننقل الطلبات لشيت..."
+            },
+            {
+              "fieldLabel": "كام ساعة في الأسبوع بتضيع في الشغل ده؟ / Hours per week spent on it",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "الميزانية / Budget (USD)",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "< $300"
+                  },
+                  {
+                    "option": "$300 – $1,000"
+                  },
+                  {
+                    "option": "$1,000 – $3,000"
+                  },
+                  {
+                    "option": "$3,000 – $10,000"
+                  },
+                  {
+                    "option": "$10,000+"
+                  },
+                  {
+                    "option": "Monthly retainer"
+                  },
+                  {
+                    "option": "Not sure yet"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "الوقت المطلوب / Timeline",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "ASAP (this week)"
+                  },
+                  {
+                    "option": "Within 2 weeks"
+                  },
+                  {
+                    "option": "Within a month"
+                  },
+                  {
+                    "option": "Just exploring"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "تحب نبعتلك إيه؟ / What would you like from us?",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Portfolio & case studies"
+                  },
+                  {
+                    "option": "Free 30-min consultation call"
+                  },
+                  {
+                    "option": "Proposal with price & timeline"
+                  },
+                  {
+                    "option": "Demo of a similar solution"
+                  }
+                ]
+              },
+              "multiselect": true
+            },
+            {
+              "fieldLabel": "ملفات أو أمثلة / Attach files (optional)",
+              "fieldType": "file",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "عرفتنا منين؟ / How did you hear about us?",
+              "fieldType": "dropdown",
+              "requiredField": false,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "LinkedIn"
+                  },
+                  {
+                    "option": "Facebook"
+                  },
+                  {
+                    "option": "Instagram"
+                  },
+                  {
+                    "option": "WhatsApp"
+                  },
+                  {
+                    "option": "Referral"
+                  },
+                  {
+                    "option": "Mostaql / Khamsat"
+                  },
+                  {
+                    "option": "Upwork"
+                  },
+                  {
+                    "option": "Google"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "appendAttribution": false,
+          "path": "ai-automation-request",
+          "buttonLabel": "إرسال / Submit",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "شكرًا! استلمنا طلبك وهنتواصل معاك خلال 24 ساعة ✅ | Thanks! We'll get back to you within 24 hours."
+            }
+          }
+        }
+      },
+      "id": "682dd72f-bef9-4b24-9841-4223b75fc434",
+      "name": "Client Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "16387da1-ff18-4502-87b9-1bd3a9f85aaa"
+    },
+    {
+      "parameters": {
+        "jsCode": "const v = $json;\nconst pick = (k) => Object.keys(v).find(x => x.startsWith(k));\nconst g = (k) => { const key = pick(k); const val = key ? v[key] : ''; return Array.isArray(val) ? val.join(', ') : (val ?? ''); };\nconst req = {\n  name: g('الاسم'), company: g('اسم الشركة'), email: g('الإيميل'), whatsapp: g('واتساب'),\n  country: g('الدولة'), industry: g('المجال'), services: g('إيه الخدمة'), tools: g('الأدوات'),\n  problem: g('اشرح المشكلة'), hours_per_week: g('كام ساعة'), budget: g('الميزانية'),\n  timeline: g('الوقت المطلوب'), wants: g('تحب نبعتلك'), source: g('عرفتنا منين'),\n  submitted_at: v.submittedAt || new Date().toISOString(),\n};\nconst system = `You are the assistant of a freelance AI-automation consultant. Analyse a client intake request.\nReturn ONLY JSON, no markdown:\n{\"summary\": \"2 sentences\",\n \"proposed_solution\": \"concrete solution: which tools (n8n, AI model, WhatsApp API, CRM...) and the main workflow steps\",\n \"complexity\": \"Low\" | \"Medium\" | \"High\",\n \"estimated_hours\": number,\n \"suggested_price_usd\": \"range, consistent with the client's budget and market\",\n \"priority\": \"Hot\" | \"Warm\" | \"Cold\",\n \"questions_to_ask\": [\"up to 4 discovery questions\"],\n \"client_email_reply\": \"warm reply in the client's language (Arabic if from Egypt/Gulf and wrote in Arabic, else English): thank them, restate their need in one line, give one quick-win idea, propose a call. Max 120 words.\"}`;\nreturn [{ json: { ...req, requestBody: { model: 'claude-haiku-5-5', max_tokens: 900, system,\n  messages: [{ role: 'user', content: JSON.stringify(req, null, 2) }] } } }];"
+      },
+      "id": "0556a79d-8b49-4939-a8f1-63514a26938c",
+      "name": "Prepare Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            },
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 5,
+              "batchInterval": 1500
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "0e3a70d1-edc9-45f7-8da2-4f772ab5770f",
+      "name": "Claude: Analyse Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "jsCode": "const req = $('Prepare Request').first().json;\nconst txt = ($json.content || []).map(c => c.text || '').join('');\nlet ai = {};\ntry { ai = JSON.parse(txt.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ai = { summary: 'AI parse error', priority: 'Warm' }; }\nconst { requestBody, ...client } = req;\nreturn [{ json: { ...client,\n  ai_summary: ai.summary || '', proposed_solution: ai.proposed_solution || '',\n  complexity: ai.complexity || '', estimated_hours: ai.estimated_hours || '',\n  suggested_price_usd: ai.suggested_price_usd || '', priority: ai.priority || 'Warm',\n  questions_to_ask: (ai.questions_to_ask || []).join(' | '),\n  client_email_reply: ai.client_email_reply || '', status: 'New' } }];"
+      },
+      "id": "17f963dd-c85d-43dd-ba1e-04cd871743b3",
+      "name": "Parse Analysis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Requests"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "79e8a68c-3c7a-41a1-ad74-2a03a7353405",
+      "name": "Save to Google Sheet (Requests)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=📥 New client request — {{ $json.priority }}\n{{ $json.name }} ({{ $json.company }}) — {{ $json.country }}\nBudget: {{ $json.budget }} | Timeline: {{ $json.timeline }}\nWants: {{ $json.wants }}\n\n{{ $json.ai_summary }}\n\nSolution: {{ $json.proposed_solution }}\nPrice idea: {{ $json.suggested_price_usd }}\n📧 {{ $json.email }}  📱 {{ $json.whatsapp }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ae441fe4-3030-412a-b777-8d052a0be30f",
+      "name": "Telegram: New Request",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "=Re: Your automation request — {{ $json.company || $json.name }}",
+        "emailType": "text",
+        "message": "={{ $json.client_email_reply }}\n\nPortfolio & case studies: https://YOUR-PORTFOLIO-LINK\nBook a call: https://YOUR-CALENDLY-LINK\n\n— Ahmed",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "b8238b4a-2136-48b1-b38d-fdddfa90578c",
+      "name": "Email Client (auto-reply)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Client Request Form": {
+      "main": [
+        [
+          {
+            "node": "Prepare Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Request": {
+      "main": [
+        [
+          {
+            "node": "Claude: Analyse Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude: Analyse Request": {
+      "main": [
+        [
+          {
+            "node": "Parse Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Analysis": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheet (Requests)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Google Sheet (Requests)": {
+      "main": [
+        [
+          {
+            "node": "Telegram: New Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Client (auto-reply)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
