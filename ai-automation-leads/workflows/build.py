@@ -89,7 +89,7 @@ const errors = [];
 
 async function req(opts, label) {
   try { return await helpers.httpRequest({ json: true, timeout: 25000, ...opts }); }
-  catch (e) { errors.push(`${label}: ${e.message}`); return null; }
+  catch (e) { const body = e.response?.body ?? e.cause?.response?.data ?? e.description ?? ''; errors.push(`${label}: ${e.message} ${typeof body === 'string' ? body : JSON.stringify(body)}`.slice(0, 400)); return null; }
 }
 
 // 1) Reddit (global + Gulf/Egypt subreddits)
@@ -121,9 +121,9 @@ if (cfg.serperApiKey) {
   for (const g of cfg.googleQueries) {
     const r = await req({ method: 'POST', url: 'https://google.serper.dev/search',
       headers: { 'X-API-KEY': cfg.serperApiKey, 'Content-Type': 'application/json' },
-      body: { q: g.q, tbs: 'qdr:w', num: 20 } }, `serper:${g.market}`);
+      body: { q: g.q, tbs: 'qdr:w' } }, `serper:${g.market}`);
     for (const o of r?.organic ?? []) {
-      out.push({ source: new URL(o.link).hostname.replace('www.', ''), market: g.market,
+      out.push({ source: ((o.link.match(/^https?:\/\/([^\/]+)/) || [])[1] || 'google').replace('www.', ''), market: g.market,
         title: o.title, text: o.snippet || '', url: o.link, author: '',
         created: o.date || '' });
     }

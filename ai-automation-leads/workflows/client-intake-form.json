@@ -317,7 +317,7 @@
           }
         }
       },
-      "id": "9f71ef61-087b-45b4-ad05-45178c029bc3",
+      "id": "fb4d9d98-1753-4825-8181-89ab3519d482",
       "name": "Client Request Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -325,13 +325,13 @@
         0,
         300
       ],
-      "webhookId": "caaf03db-190a-4faa-8460-a49b0db73675"
+      "webhookId": "c02b0837-844d-4fbb-a068-a03ba0460e62"
     },
     {
       "parameters": {
         "jsCode": "const v = $json;\nconst pick = (k) => Object.keys(v).find(x => x.startsWith(k));\nconst g = (k) => { const key = pick(k); const val = key ? v[key] : ''; return Array.isArray(val) ? val.join(', ') : (val ?? ''); };\nconst req = {\n  name: g('الاسم'), company: g('اسم الشركة'), email: g('الإيميل'), whatsapp: g('واتساب'),\n  country: g('الدولة'), industry: g('المجال'), services: g('إيه الخدمة'), tools: g('الأدوات'),\n  problem: g('اشرح المشكلة'), hours_per_week: g('كام ساعة'), budget: g('الميزانية'),\n  timeline: g('الوقت المطلوب'), wants: g('تحب نبعتلك'), source: g('عرفتنا منين'),\n  submitted_at: v.submittedAt || new Date().toISOString(),\n};\nconst system = `You are the assistant of a freelance AI-automation consultant. Analyse a client intake request.\nReturn ONLY JSON, no markdown:\n{\"summary\": \"2 sentences\",\n \"proposed_solution\": \"concrete solution: which tools (n8n, AI model, WhatsApp API, CRM...) and the main workflow steps\",\n \"complexity\": \"Low\" | \"Medium\" | \"High\",\n \"estimated_hours\": number,\n \"suggested_price_usd\": \"range, consistent with the client's budget and market\",\n \"priority\": \"Hot\" | \"Warm\" | \"Cold\",\n \"questions_to_ask\": [\"up to 4 discovery questions\"],\n \"client_email_reply\": \"warm reply in the client's language (Arabic if from Egypt/Gulf and wrote in Arabic, else English): thank them, restate their need in one line, give one quick-win idea, propose a call. Max 120 words.\"}`;\nreturn [{ json: { ...req, requestBody: { model: 'claude-haiku-5-5', max_tokens: 900, system,\n  messages: [{ role: 'user', content: JSON.stringify(req, null, 2) }] } } }];"
       },
-      "id": "1e565708-1ace-4a44-a58e-972f85c03b25",
+      "id": "71584b22-f661-4c02-b4e4-e990a9bb28ab",
       "name": "Prepare Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -372,7 +372,7 @@
           "timeout": 60000
         }
       },
-      "id": "c696e0b5-1342-491c-9b4e-3dc49a05d8d1",
+      "id": "54b677d5-2f8b-49c1-b2f1-bb043e50c34b",
       "name": "Claude: Analyse Request",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -388,7 +388,7 @@
       "parameters": {
         "jsCode": "const req = $('Prepare Request').first().json;\nconst txt = ($json.content || []).map(c => c.text || '').join('');\nlet ai = {};\ntry { ai = JSON.parse(txt.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ai = { summary: 'AI parse error', priority: 'Warm' }; }\nconst { requestBody, ...client } = req;\nreturn [{ json: { ...client,\n  ai_summary: ai.summary || '', proposed_solution: ai.proposed_solution || '',\n  complexity: ai.complexity || '', estimated_hours: ai.estimated_hours || '',\n  suggested_price_usd: ai.suggested_price_usd || '', priority: ai.priority || 'Warm',\n  questions_to_ask: (ai.questions_to_ask || []).join(' | '),\n  client_email_reply: ai.client_email_reply || '', status: 'New' } }];"
       },
-      "id": "60d7e9cf-e552-4311-add7-5fb90320267a",
+      "id": "18a25546-2b50-4f65-950f-c477dde02f57",
       "name": "Parse Analysis",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -418,7 +418,7 @@
         },
         "options": {}
       },
-      "id": "f83e59f2-edeb-4a06-8a91-d6f87024f987",
+      "id": "f1a57c94-5f0c-476d-986e-25ac687e011a",
       "name": "Save to Google Sheet (Requests)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -435,7 +435,7 @@
           "appendAttribution": false
         }
       },
-      "id": "96150eda-16f7-449c-b31a-b18708c1424d",
+      "id": "4b366e43-4949-4f70-89bb-6abcf5290190",
       "name": "Telegram: New Request",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -454,7 +454,7 @@
           "appendAttribution": false
         }
       },
-      "id": "2024953b-4eba-4bb8-9f75-12157214b53b",
+      "id": "6661b522-519b-4d93-9a68-82348087ca20",
       "name": "Email Client (auto-reply)",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,

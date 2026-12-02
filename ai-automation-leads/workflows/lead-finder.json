@@ -11,7 +11,7 @@
           ]
         }
       },
-      "id": "d3130af8-ac7d-44e6-b48f-79f3596a79c7",
+      "id": "d19c71e9-a66e-404e-a8a2-d475ff7ab9ea",
       "name": "Every day 9 AM",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -24,7 +24,7 @@
       "parameters": {
         "jsCode": "// ============ عدّل هنا فقط / EDIT ONLY HERE ============\nreturn [{ json: {\n  myName: 'Ahmed',\n  myServices: 'AI automation with n8n, AI agents & chatbots (WhatsApp/Telegram/Web), CRM & sales automation, document/data processing with LLMs, business process digital transformation',\n  portfolioUrl: 'https://YOUR-PORTFOLIO-LINK',\n  intakeFormUrl: 'https://YOUR-N8N-DOMAIN/form/ai-automation-request',\n  serperApiKey: '',          // https://serper.dev  (2,500 free searches). Leave empty to skip Google/LinkedIn search\n  lookbackHours: 30,         // only posts newer than this (Reddit / HN)\n  minScore: 60,              // below this = not saved\n  hotScore: 80,              // at or above = Telegram alert\n  maxLeadsPerRun: 60,        // caps AI cost per run\n  redditSubs: 'forhire+n8n+automation+zapier+nocode+smallbusiness+Entrepreneur+startups+SaaS+dubai+saudiarabia+UAE+Egypt+Kuwait+qatar',\n  redditQuery: '(hiring OR \"looking for\" OR \"need someone\" OR \"need help\" OR \"[task]\") (automation OR automate OR n8n OR zapier OR make.com OR \"ai agent\" OR chatbot OR workflow OR \"AI integration\")',\n  hnQueries: ['seeking freelancer automation', 'freelance n8n', 'need ai automation'],\n  googleQueries: [\n    // --- Egypt / Arabic market ---\n    { market: 'Egypt/Arabic', q: 'site:linkedin.com/posts (\"محتاج\" OR \"مطلوب\" OR \"نبحث عن\" OR \"عايزين\") (\"أتمتة\" OR \"n8n\" OR \"ذكاء اصطناعي\" OR \"شات بوت\" OR \"اوتوميشن\")' },\n    { market: 'Egypt/Arabic', q: 'site:mostaql.com/project (\"أتمتة\" OR \"n8n\" OR \"Zapier\" OR \"شات بوت\" OR \"ذكاء اصطناعي\" OR \"بوت واتساب\")' },\n    { market: 'Egypt/Arabic', q: 'site:khamsat.com/community/requests (\"أتمتة\" OR \"n8n\" OR \"بوت\" OR \"ذكاء اصطناعي\")' },\n    // --- Gulf ---\n    { market: 'Gulf', q: 'site:linkedin.com/posts (\"looking for\" OR \"hiring\" OR \"need\") (\"AI automation\" OR \"n8n\" OR \"AI agent\" OR \"workflow automation\") (\"Dubai\" OR \"Riyadh\" OR \"UAE\" OR \"KSA\" OR \"Saudi\" OR \"Qatar\" OR \"Kuwait\" OR \"Abu Dhabi\")' },\n    { market: 'Gulf', q: 'site:linkedin.com/jobs (\"n8n\" OR \"AI automation\" OR \"automation specialist\") (\"Dubai\" OR \"Riyadh\" OR \"Abu Dhabi\" OR \"Doha\" OR \"Jeddah\") (freelance OR contract OR remote)' },\n    // --- Global ---\n    { market: 'Global', q: 'site:linkedin.com/posts (\"looking for\" OR \"need\" OR \"hiring\") (\"n8n expert\" OR \"automation expert\" OR \"make.com expert\" OR \"zapier expert\" OR \"AI automation agency\")' },\n    { market: 'Global', q: 'site:upwork.com/freelance-jobs (\"n8n\" OR \"AI automation\" OR \"AI agent\")' },\n    { market: 'Global', q: '(site:x.com OR site:twitter.com) (\"looking for\" OR \"hiring\" OR \"anyone know\") (\"n8n\" OR \"AI automation\" OR \"automation freelancer\")' },\n  ],\n}}];"
       },
-      "id": "e72d7bfc-8d29-49bf-99ba-59077e3ff9a5",
+      "id": "39919689-fde0-4d16-a26a-f88ba5863ed2",
       "name": "Config",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -35,9 +35,9 @@
     },
     {
       "parameters": {
-        "jsCode": "const cfg = $('Config').first().json;\nconst helpers = this.helpers;\nconst since = Math.floor(Date.now() / 1000) - cfg.lookbackHours * 3600;\nconst UA = 'Mozilla/5.0 (lead-finder; n8n)';\nconst out = [];\nconst errors = [];\n\nasync function req(opts, label) {\n  try { return await helpers.httpRequest({ json: true, timeout: 25000, ...opts }); }\n  catch (e) { errors.push(`${label}: ${e.message}`); return null; }\n}\n\n// 1) Reddit (global + Gulf/Egypt subreddits)\nconst rd = await req({ url: `https://www.reddit.com/r/${cfg.redditSubs}/search.json`,\n  qs: { q: cfg.redditQuery, restrict_sr: 1, sort: 'new', t: 'week', limit: 75 },\n  headers: { 'User-Agent': UA } }, 'reddit');\nfor (const c of rd?.data?.children ?? []) {\n  const d = c.data;\n  if (d.created_utc < since) continue;\n  out.push({ source: `reddit/r/${d.subreddit}`, market: 'Global', title: d.title,\n    text: (d.selftext || '').slice(0, 2500), url: `https://www.reddit.com${d.permalink}`,\n    author: `u/${d.author}`, created: new Date(d.created_utc * 1000).toISOString() });\n}\n\n// 2) Hacker News (Algolia API, free, no key)\nfor (const q of cfg.hnQueries) {\n  const hn = await req({ url: 'https://hn.algolia.com/api/v1/search_by_date',\n    qs: { query: q, tags: 'comment', numericFilters: `created_at_i>${since}`, hitsPerPage: 30 } }, `hn:${q}`);\n  for (const h of hn?.hits ?? []) {\n    const text = (h.comment_text || '').replace(/<[^>]+>/g, ' ');\n    out.push({ source: 'hackernews', market: 'Global', title: h.story_title || 'HN comment',\n      text: text.slice(0, 2500), url: `https://news.ycombinator.com/item?id=${h.objectID}`,\n      author: h.author, created: new Date(h.created_at_i * 1000).toISOString() });\n  }\n}\n\n// 3) Google via Serper.dev -> LinkedIn posts, Mostaql, Khamsat, Upwork, X\nif (cfg.serperApiKey) {\n  for (const g of cfg.googleQueries) {\n    const r = await req({ method: 'POST', url: 'https://google.serper.dev/search',\n      headers: { 'X-API-KEY': cfg.serperApiKey, 'Content-Type': 'application/json' },\n      body: { q: g.q, tbs: 'qdr:w', num: 20 } }, `serper:${g.market}`);\n    for (const o of r?.organic ?? []) {\n      out.push({ source: new URL(o.link).hostname.replace('www.', ''), market: g.market,\n        title: o.title, text: o.snippet || '', url: o.link, author: '',\n        created: o.date || '' });\n    }\n  }\n}\n\nreturn [{ json: { leads: out, errors, fetchedAt: new Date().toISOString() } }];"
+        "jsCode": "const cfg = $('Config').first().json;\nconst helpers = this.helpers;\nconst since = Math.floor(Date.now() / 1000) - cfg.lookbackHours * 3600;\nconst UA = 'Mozilla/5.0 (lead-finder; n8n)';\nconst out = [];\nconst errors = [];\n\nasync function req(opts, label) {\n  try { return await helpers.httpRequest({ json: true, timeout: 25000, ...opts }); }\n  catch (e) { const body = e.response?.body ?? e.cause?.response?.data ?? e.description ?? ''; errors.push(`${label}: ${e.message} ${typeof body === 'string' ? body : JSON.stringify(body)}`.slice(0, 400)); return null; }\n}\n\n// 1) Reddit (global + Gulf/Egypt subreddits)\nconst rd = await req({ url: `https://www.reddit.com/r/${cfg.redditSubs}/search.json`,\n  qs: { q: cfg.redditQuery, restrict_sr: 1, sort: 'new', t: 'week', limit: 75 },\n  headers: { 'User-Agent': UA } }, 'reddit');\nfor (const c of rd?.data?.children ?? []) {\n  const d = c.data;\n  if (d.created_utc < since) continue;\n  out.push({ source: `reddit/r/${d.subreddit}`, market: 'Global', title: d.title,\n    text: (d.selftext || '').slice(0, 2500), url: `https://www.reddit.com${d.permalink}`,\n    author: `u/${d.author}`, created: new Date(d.created_utc * 1000).toISOString() });\n}\n\n// 2) Hacker News (Algolia API, free, no key)\nfor (const q of cfg.hnQueries) {\n  const hn = await req({ url: 'https://hn.algolia.com/api/v1/search_by_date',\n    qs: { query: q, tags: 'comment', numericFilters: `created_at_i>${since}`, hitsPerPage: 30 } }, `hn:${q}`);\n  for (const h of hn?.hits ?? []) {\n    const text = (h.comment_text || '').replace(/<[^>]+>/g, ' ');\n    out.push({ source: 'hackernews', market: 'Global', title: h.story_title || 'HN comment',\n      text: text.slice(0, 2500), url: `https://news.ycombinator.com/item?id=${h.objectID}`,\n      author: h.author, created: new Date(h.created_at_i * 1000).toISOString() });\n  }\n}\n\n// 3) Google via Serper.dev -> LinkedIn posts, Mostaql, Khamsat, Upwork, X\nif (cfg.serperApiKey) {\n  for (const g of cfg.googleQueries) {\n    const r = await req({ method: 'POST', url: 'https://google.serper.dev/search',\n      headers: { 'X-API-KEY': cfg.serperApiKey, 'Content-Type': 'application/json' },\n      body: { q: g.q, tbs: 'qdr:w' } }, `serper:${g.market}`);\n    for (const o of r?.organic ?? []) {\n      out.push({ source: ((o.link.match(/^https?:\\/\\/([^\\/]+)/) || [])[1] || 'google').replace('www.', ''), market: g.market,\n        title: o.title, text: o.snippet || '', url: o.link, author: '',\n        created: o.date || '' });\n    }\n  }\n}\n\nreturn [{ json: { leads: out, errors, fetchedAt: new Date().toISOString() } }];"
       },
-      "id": "6f1c1d16-560e-4dac-adf5-5b81fd085fb7",
+      "id": "18454f6d-ebff-4d2c-97a3-a4aad04cbe81",
       "name": "Fetch Leads (Reddit, HN, Google/LinkedIn)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -50,7 +50,7 @@
       "parameters": {
         "jsCode": "const cfg = $('Config').first().json;\nconst { leads, errors } = $json;\n// Remembers URLs between runs (works when the workflow is ACTIVE, not in manual test runs)\nconst store = $getWorkflowStaticData('global');\nstore.seen = store.seen || {};\nconst now = Date.now();\nfor (const [u, t] of Object.entries(store.seen)) if (now - t > 45 * 864e5) delete store.seen[u];\n\nconst fresh = [];\nconst local = new Set();\nfor (const l of leads) {\n  const key = l.url.split('?')[0];\n  if (store.seen[key] || local.has(key)) continue;\n  if ((l.title + l.text).trim().length < 25) continue;\n  local.add(key);\n  store.seen[key] = now;\n  fresh.push(l);\n}\nif (errors.length) console.log('Source errors:', errors);\nreturn fresh.slice(0, cfg.maxLeadsPerRun).map(l => ({ json: l }));"
       },
-      "id": "dff88d67-7ef6-4044-ab84-b56d75d9e2a0",
+      "id": "408ae857-adbf-4163-acb5-9c5e78b1c8ea",
       "name": "Dedupe + New Only",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -64,7 +64,7 @@
       "parameters": {
         "jsCode": "const cfg = $('Config').first().json;\nconst system = `You qualify sales leads for a freelance AI-automation consultant.\nConsultant services: ${cfg.myServices}.\nDecide if the post is from someone who NEEDS / wants to HIRE / pay for automation, AI, chatbot, workflow or digital-transformation work\n(a real potential client). Posts by freelancers offering services, tutorials, news, or job seekers are NOT leads.\nReply with ONLY a JSON object, no markdown:\n{\"is_lead\": boolean,\n \"score\": 0-100 (budget signals, urgency, clarity, fit with services),\n \"market\": \"Egypt\" | \"Gulf\" | \"Global\",\n \"language\": \"ar\" | \"en\",\n \"client_need\": \"one sentence describing what they need\",\n \"suggested_offer\": \"which of the consultant's services to pitch + a quick solution idea\",\n \"outreach_message\": \"a short, human, non-salesy first message (max 90 words) in the SAME language/dialect as the post (Egyptian Arabic for Egypt, Gulf-friendly Arabic for Gulf, English otherwise). Reference their exact problem, propose one concrete idea, end with a soft question. No emojis spam.\"}`;\nreturn $input.all().map(i => {\n  const l = i.json;\n  const user = `Source: ${l.source}\\nMarket hint: ${l.market}\\nTitle: ${l.title}\\nAuthor: ${l.author}\\nURL: ${l.url}\\n\\nPost:\\n${l.text}`;\n  return { json: { ...l, requestBody: { model: 'claude-haiku-5-5', max_tokens: 700, system,\n    messages: [{ role: 'user', content: user }] } } };\n});"
       },
-      "id": "5fdcc37b-78c5-4672-9372-81963950393f",
+      "id": "04a12a04-1f33-42ef-8396-d59d316c1c85",
       "name": "Build AI Prompt",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -105,7 +105,7 @@
           "timeout": 60000
         }
       },
-      "id": "231f5906-9c8a-4e8c-8522-8bf9044ae41a",
+      "id": "ce94d49a-40ce-49ee-b8b6-c565f7f06f05",
       "name": "Claude: Qualify Lead",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
@@ -121,7 +121,7 @@
       "parameters": {
         "jsCode": "const src = $('Build AI Prompt').all();\nreturn $input.all().map((item, i) => {\n  const lead = src[i].json;\n  const txt = (item.json.content || []).map(c => c.text || '').join('');\n  let ai = {};\n  try { ai = JSON.parse(txt.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ai = { is_lead: false, score: 0, client_need: 'parse error' }; }\n  return { json: {\n    found_at: new Date().toISOString().slice(0, 16).replace('T', ' '),\n    score: Number(ai.score) || 0,\n    is_lead: !!ai.is_lead,\n    market: ai.market || lead.market,\n    language: ai.language || '',\n    source: lead.source,\n    title: lead.title,\n    client_need: ai.client_need || '',\n    suggested_offer: ai.suggested_offer || '',\n    outreach_message: ai.outreach_message || '',\n    url: lead.url,\n    author: lead.author,\n    posted_at: lead.created,\n    status: 'New',\n    notes: '',\n  }};\n});"
       },
-      "id": "97010ead-4178-4648-9738-d37aac2f270b",
+      "id": "c4c634be-7a77-4ddb-be7e-f44f2ba6c040",
       "name": "Parse AI Result",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -141,7 +141,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "326bee63-3c7e-47f8-91c2-ea9a26646b01",
+              "id": "3476a119-e3dd-46c0-9658-892882587df7",
               "leftValue": "={{ $json.is_lead }}",
               "rightValue": true,
               "operator": {
@@ -151,7 +151,7 @@
               }
             },
             {
-              "id": "c5a79bee-8be1-4d0a-8058-43537a11e994",
+              "id": "da55497d-751c-4609-b4c1-ccff47842c9a",
               "leftValue": "={{ $json.score }}",
               "rightValue": "={{ $('Config').first().json.minScore }}",
               "operator": {
@@ -164,7 +164,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "b685721f-bcfb-4a39-9fbf-bb55e17a93d7",
+      "id": "cf429388-c8e7-44f5-87af-9417715a90f0",
       "name": "Good Leads Only",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
@@ -194,7 +194,7 @@
         },
         "options": {}
       },
-      "id": "9465fe99-ba0a-49b1-8d27-84b7c2cdd6f8",
+      "id": "f3a3d052-b672-4e9e-86a8-1b30c7f0bc66",
       "name": "Save to Google Sheet (Leads)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -214,7 +214,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "8a469267-1d49-47b0-b03b-570002346beb",
+              "id": "055962d6-0b91-42a6-bf67-f79ee86b6744",
               "leftValue": "={{ $json.score }}",
               "rightValue": "={{ $('Config').first().json.hotScore }}",
               "operator": {
@@ -227,7 +227,7 @@
         "looseTypeValidation": true,
         "options": {}
       },
-      "id": "6bbc279c-a9d0-439b-89a4-509281e3a168",
+      "id": "e7aefaf9-baf0-46f4-bd4f-fbf6f6bdf7b2",
       "name": "Hot Lead?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -245,7 +245,7 @@
           "disable_web_page_preview": true
         }
       },
-      "id": "7f3d26c8-a764-4984-bace-06f05f58b6cf",
+      "id": "3d74cc9c-f088-4ddd-ba1c-f0eb12cc3e25",
       "name": "Telegram Alert",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
