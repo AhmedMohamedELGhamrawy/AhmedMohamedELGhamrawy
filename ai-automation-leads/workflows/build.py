@@ -30,19 +30,16 @@ def link(*names):
 
 
 def claude_http(name, pos):
+    """Gemini call (kept the old function name)."""
     return node(name, "n8n-nodes-base.httpRequest", 4.2, pos, {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": True,
-        "headerParameters": {"parameters": [
-            {"name": "anthropic-version", "value": "2023-06-01"},
-            {"name": "content-type", "value": "application/json"}]},
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
         "sendBody": True,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
-        "options": {"batching": {"batch": {"batchSize": 5, "batchInterval": 1500}},
+        "options": {"batching": {"batch": {"batchSize": 1, "batchInterval": 5000}},
                     "timeout": 60000},
     }, retryOnFail=True, maxTries=3, waitBetweenTries=3000)
 
@@ -173,8 +170,8 @@ Reply with ONLY a JSON object, no markdown:
 return $input.all().map(i => {
   const l = i.json;
   const user = `Source: ${l.source}\nMarket hint: ${l.market}\nTitle: ${l.title}\nAuthor: ${l.author}\nURL: ${l.url}\n\nPost:\n${l.text}`;
-  return { json: { ...l, requestBody: { model: '__MODEL__', max_tokens: 700, system,
-    messages: [{ role: 'user', content: user }] } } };
+  return { json: { ...l, requestBody: { systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: 'user', parts: [{ text: user }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048, temperature: 0.4 } } } };
 });
 """.replace("__MODEL__", MODEL)
 
@@ -182,7 +179,7 @@ PARSE_JS = r"""
 const src = $('Build AI Prompt').all();
 return $input.all().map((item, i) => {
   const lead = src[i].json;
-  const txt = (item.json.content || []).map(c => c.text || '').join('');
+  const txt = (item.json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
   let ai = {};
   try { ai = JSON.parse(txt.match(/\{[\s\S]*\}/)[0]); } catch (e) { ai = { is_lead: false, score: 0, client_need: 'parse error' }; }
   return { json: {
@@ -215,7 +212,7 @@ lead_nodes = [
     node("Dedupe + New Only", "n8n-nodes-base.code", 2, [660, 300], {"jsCode": DEDUPE_JS.strip()},
          alwaysOutputData=False),
     node("Build AI Prompt", "n8n-nodes-base.code", 2, [880, 300], {"jsCode": BUILD_PROMPT_JS.strip()}),
-    claude_http("Claude: Qualify Lead", [1100, 300]),
+    claude_http("Gemini: Qualify Lead", [1100, 300]),
     node("Parse AI Result", "n8n-nodes-base.code", 2, [1320, 300], {"jsCode": PARSE_JS.strip()}),
     node("Good Leads Only", "n8n-nodes-base.filter", 2.2, [1540, 300], {
         "conditions": {"options": {"caseSensitive": True, "typeValidation": "loose", "version": 2},
@@ -246,7 +243,7 @@ lead_nodes = [
         "additionalFields": {"appendAttribution": False, "disable_web_page_preview": True}}),
 ]
 lead_conn = link("Every day 9 AM", "Config", "Fetch Leads (Reddit, HN, Google/LinkedIn)",
-                 "Dedupe + New Only", "Build AI Prompt", "Claude: Qualify Lead", "Parse AI Result",
+                 "Dedupe + New Only", "Build AI Prompt", "Gemini: Qualify Lead", "Parse AI Result",
                  "Good Leads Only", "Save to Google Sheet (Leads)", "Hot Lead?")
 lead_conn["Hot Lead?"] = {"main": [[{"node": "Telegram Alert", "type": "main", "index": 0}], []]}
 
@@ -311,13 +308,13 @@ Return ONLY JSON, no markdown:
  "priority": "Hot" | "Warm" | "Cold",
  "questions_to_ask": ["up to 4 discovery questions"],
  "client_email_reply": "warm reply in the client's language (Arabic if from Egypt/Gulf and wrote in Arabic, else English): thank them, restate their need in one line, give one quick-win idea, propose a call. Max 120 words."}`;
-return [{ json: { ...req, requestBody: { model: '__MODEL__', max_tokens: 900, system,
-  messages: [{ role: 'user', content: JSON.stringify(req, null, 2) }] } } }];
+return [{ json: { ...req, requestBody: { systemInstruction: { parts: [{ text: system }] },
+  contents: [{ role: 'user', parts: [{ text: JSON.stringify(req, null, 2) }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048, temperature: 0.4 } } } }];
 """.replace("__MODEL__", MODEL)
 
 INTAKE_PARSE_JS = r"""
 const req = $('Prepare Request').first().json;
-const txt = ($json.content || []).map(c => c.text || '').join('');
+const txt = ($json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
 let ai = {};
 try { ai = JSON.parse(txt.match(/\{[\s\S]*\}/)[0]); } catch (e) { ai = { summary: 'AI parse error', priority: 'Warm' }; }
 const { requestBody, ...client } = req;
@@ -340,7 +337,7 @@ intake_nodes = [
                     "respondWithOptions": {"values": {"formSubmittedText": "شكرًا! استلمنا طلبك وهنتواصل معاك خلال 24 ساعة ✅ | Thanks! We'll get back to you within 24 hours."}}},
     }, webhookId=nid()),
     node("Prepare Request", "n8n-nodes-base.code", 2, [220, 300], {"jsCode": INTAKE_PREP_JS.strip()}),
-    claude_http("Claude: Analyse Request", [440, 300]),
+    claude_http("Gemini: Analyse Request", [440, 300]),
     node("Parse Analysis", "n8n-nodes-base.code", 2, [660, 300], {"jsCode": INTAKE_PARSE_JS.strip()}),
     node("Save to Google Sheet (Requests)", "n8n-nodes-base.googleSheets", 4.5, [880, 300], {
         "operation": "append",
@@ -359,7 +356,7 @@ intake_nodes = [
         "message": "={{ $json.client_email_reply }}\n\nPortfolio & case studies: https://YOUR-PORTFOLIO-LINK\nBook a call: https://YOUR-CALENDLY-LINK\n\n— Ahmed",
         "options": {"appendAttribution": False}}),
 ]
-intake_conn = link("Client Request Form", "Prepare Request", "Claude: Analyse Request",
+intake_conn = link("Client Request Form", "Prepare Request", "Gemini: Analyse Request",
                    "Parse Analysis", "Save to Google Sheet (Requests)")
 intake_conn["Save to Google Sheet (Requests)"] = {"main": [[
     {"node": "Telegram: New Request", "type": "main", "index": 0},

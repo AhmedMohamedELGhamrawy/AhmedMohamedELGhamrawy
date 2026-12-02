@@ -317,7 +317,7 @@
           }
         }
       },
-      "id": "fb4d9d98-1753-4825-8181-89ab3519d482",
+      "id": "e63a8d65-9822-4793-af40-5009153159dd",
       "name": "Client Request Form",
       "type": "n8n-nodes-base.formTrigger",
       "typeVersion": 2.2,
@@ -325,13 +325,13 @@
         0,
         300
       ],
-      "webhookId": "c02b0837-844d-4fbb-a068-a03ba0460e62"
+      "webhookId": "cf13bd10-f24b-429f-9756-9b216bda3a16"
     },
     {
       "parameters": {
-        "jsCode": "const v = $json;\nconst pick = (k) => Object.keys(v).find(x => x.startsWith(k));\nconst g = (k) => { const key = pick(k); const val = key ? v[key] : ''; return Array.isArray(val) ? val.join(', ') : (val ?? ''); };\nconst req = {\n  name: g('الاسم'), company: g('اسم الشركة'), email: g('الإيميل'), whatsapp: g('واتساب'),\n  country: g('الدولة'), industry: g('المجال'), services: g('إيه الخدمة'), tools: g('الأدوات'),\n  problem: g('اشرح المشكلة'), hours_per_week: g('كام ساعة'), budget: g('الميزانية'),\n  timeline: g('الوقت المطلوب'), wants: g('تحب نبعتلك'), source: g('عرفتنا منين'),\n  submitted_at: v.submittedAt || new Date().toISOString(),\n};\nconst system = `You are the assistant of a freelance AI-automation consultant. Analyse a client intake request.\nReturn ONLY JSON, no markdown:\n{\"summary\": \"2 sentences\",\n \"proposed_solution\": \"concrete solution: which tools (n8n, AI model, WhatsApp API, CRM...) and the main workflow steps\",\n \"complexity\": \"Low\" | \"Medium\" | \"High\",\n \"estimated_hours\": number,\n \"suggested_price_usd\": \"range, consistent with the client's budget and market\",\n \"priority\": \"Hot\" | \"Warm\" | \"Cold\",\n \"questions_to_ask\": [\"up to 4 discovery questions\"],\n \"client_email_reply\": \"warm reply in the client's language (Arabic if from Egypt/Gulf and wrote in Arabic, else English): thank them, restate their need in one line, give one quick-win idea, propose a call. Max 120 words.\"}`;\nreturn [{ json: { ...req, requestBody: { model: 'claude-haiku-5-5', max_tokens: 900, system,\n  messages: [{ role: 'user', content: JSON.stringify(req, null, 2) }] } } }];"
+        "jsCode": "const v = $json;\nconst pick = (k) => Object.keys(v).find(x => x.startsWith(k));\nconst g = (k) => { const key = pick(k); const val = key ? v[key] : ''; return Array.isArray(val) ? val.join(', ') : (val ?? ''); };\nconst req = {\n  name: g('الاسم'), company: g('اسم الشركة'), email: g('الإيميل'), whatsapp: g('واتساب'),\n  country: g('الدولة'), industry: g('المجال'), services: g('إيه الخدمة'), tools: g('الأدوات'),\n  problem: g('اشرح المشكلة'), hours_per_week: g('كام ساعة'), budget: g('الميزانية'),\n  timeline: g('الوقت المطلوب'), wants: g('تحب نبعتلك'), source: g('عرفتنا منين'),\n  submitted_at: v.submittedAt || new Date().toISOString(),\n};\nconst system = `You are the assistant of a freelance AI-automation consultant. Analyse a client intake request.\nReturn ONLY JSON, no markdown:\n{\"summary\": \"2 sentences\",\n \"proposed_solution\": \"concrete solution: which tools (n8n, AI model, WhatsApp API, CRM...) and the main workflow steps\",\n \"complexity\": \"Low\" | \"Medium\" | \"High\",\n \"estimated_hours\": number,\n \"suggested_price_usd\": \"range, consistent with the client's budget and market\",\n \"priority\": \"Hot\" | \"Warm\" | \"Cold\",\n \"questions_to_ask\": [\"up to 4 discovery questions\"],\n \"client_email_reply\": \"warm reply in the client's language (Arabic if from Egypt/Gulf and wrote in Arabic, else English): thank them, restate their need in one line, give one quick-win idea, propose a call. Max 120 words.\"}`;\nreturn [{ json: { ...req, requestBody: { systemInstruction: { parts: [{ text: system }] },\n  contents: [{ role: 'user', parts: [{ text: JSON.stringify(req, null, 2) }] }], generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 2048, temperature: 0.4 } } } }];"
       },
-      "id": "71584b22-f661-4c02-b4e4-e990a9bb28ab",
+      "id": "42cc5e7e-9431-4006-9c7a-567f56a5f916",
       "name": "Prepare Request",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -343,37 +343,24 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.anthropic.com/v1/messages",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "anthropic-version",
-              "value": "2023-06-01"
-            },
-            {
-              "name": "content-type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify($json.requestBody) }}",
         "options": {
           "batching": {
             "batch": {
-              "batchSize": 5,
-              "batchInterval": 1500
+              "batchSize": 1,
+              "batchInterval": 5000
             }
           },
           "timeout": 60000
         }
       },
-      "id": "54b677d5-2f8b-49c1-b2f1-bb043e50c34b",
-      "name": "Claude: Analyse Request",
+      "id": "7b3b0dbf-34f8-45f3-9c4a-d2d9c5dc5e28",
+      "name": "Gemini: Analyse Request",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
@@ -386,9 +373,9 @@
     },
     {
       "parameters": {
-        "jsCode": "const req = $('Prepare Request').first().json;\nconst txt = ($json.content || []).map(c => c.text || '').join('');\nlet ai = {};\ntry { ai = JSON.parse(txt.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ai = { summary: 'AI parse error', priority: 'Warm' }; }\nconst { requestBody, ...client } = req;\nreturn [{ json: { ...client,\n  ai_summary: ai.summary || '', proposed_solution: ai.proposed_solution || '',\n  complexity: ai.complexity || '', estimated_hours: ai.estimated_hours || '',\n  suggested_price_usd: ai.suggested_price_usd || '', priority: ai.priority || 'Warm',\n  questions_to_ask: (ai.questions_to_ask || []).join(' | '),\n  client_email_reply: ai.client_email_reply || '', status: 'New' } }];"
+        "jsCode": "const req = $('Prepare Request').first().json;\nconst txt = ($json.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');\nlet ai = {};\ntry { ai = JSON.parse(txt.match(/\\{[\\s\\S]*\\}/)[0]); } catch (e) { ai = { summary: 'AI parse error', priority: 'Warm' }; }\nconst { requestBody, ...client } = req;\nreturn [{ json: { ...client,\n  ai_summary: ai.summary || '', proposed_solution: ai.proposed_solution || '',\n  complexity: ai.complexity || '', estimated_hours: ai.estimated_hours || '',\n  suggested_price_usd: ai.suggested_price_usd || '', priority: ai.priority || 'Warm',\n  questions_to_ask: (ai.questions_to_ask || []).join(' | '),\n  client_email_reply: ai.client_email_reply || '', status: 'New' } }];"
       },
-      "id": "18a25546-2b50-4f65-950f-c477dde02f57",
+      "id": "650892d3-7af9-4844-b578-acaf48ccc4d6",
       "name": "Parse Analysis",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -418,7 +405,7 @@
         },
         "options": {}
       },
-      "id": "f1a57c94-5f0c-476d-986e-25ac687e011a",
+      "id": "89e77b85-eae5-446c-9a55-4f985fab8e26",
       "name": "Save to Google Sheet (Requests)",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
@@ -435,7 +422,7 @@
           "appendAttribution": false
         }
       },
-      "id": "4b366e43-4949-4f70-89bb-6abcf5290190",
+      "id": "dc0e84a2-841a-4d08-bd62-11e7c095cbc0",
       "name": "Telegram: New Request",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
@@ -454,7 +441,7 @@
           "appendAttribution": false
         }
       },
-      "id": "6661b522-519b-4d93-9a68-82348087ca20",
+      "id": "3fe6416d-f379-43d1-a635-96a91d1e7b5d",
       "name": "Email Client (auto-reply)",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
@@ -480,14 +467,14 @@
       "main": [
         [
           {
-            "node": "Claude: Analyse Request",
+            "node": "Gemini: Analyse Request",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Claude: Analyse Request": {
+    "Gemini: Analyse Request": {
       "main": [
         [
           {
