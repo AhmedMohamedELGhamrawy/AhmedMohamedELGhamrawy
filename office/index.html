@@ -98,7 +98,7 @@ aside h3{display:none}.nav{flex:none;gap:8px}
   <div class="brand"><div class="logo">CFY</div><div><b>Code for you HQ</b><small>مقر الشركة الافتراضي · كورسات برمجة</small></div></div>
   <div class="chips">
     <span class="chip on">الحالة<b>شغال</b></span>
-    <span class="chip">الموظفين<b id="cStaff">3</b></span>
+    <span class="chip">الموظفين<b id="cStaff">4</b></span>
     <span class="chip">مهام منفذة<b id="cTasks">0</b></span>
     <span class="chip">التكلفة<b>0 ج</b></span>
   </div>
@@ -130,11 +130,11 @@ aside h3{display:none}.nav{flex:none;gap:8px}
     <div class="grid" id="teamGrid"></div>
   </section>
   <section class="view" id="v-platforms" hidden>
-    <div class="card"><h2>المنصات</h2><p>النشر بيحصل بعد موافقتك بس.</p></div>
+    <div class="card"><h2>المنصات</h2><p>مفيش حاجة بتتنشر لوحدها: نور بتبعتلك كل بوست جاهز على Telegram وانت اللي بتنشره.</p></div>
     <div class="grid">
-      <div class="card"><h2>LinkedIn</h2><p>فيه workflow نشر شغال، هيتوصل بنور.</p><span class="tag soon">المرحلة الجاية</span></div>
-      <div class="card"><h2>Facebook</h2><p>محتاج Page Access Token لصفحة Code for you من Meta for Developers.</p><span class="tag soon">مستني التوكن</span></div>
-      <div class="card"><h2>TikTok</h2><p>يوسف بيجهز السكريبت والكابشن، والرفع يدوي لحد ما TikTok يوافق على الـ App.</p><span class="tag soon">نص تلقائي</span></div>
+      <div class="card"><h2>LinkedIn</h2><p>نور بتجهز النسخة وتبعتهالك على Telegram تنشرها. النشر التلقائي محتاج ربط حساب LinkedIn بـ n8n.</p><span class="tag live">عن طريق Telegram</span></div>
+      <div class="card"><h2>Facebook</h2><p>نور بتجهز النسخة على Telegram. النشر التلقائي محتاج Page Access Token لصفحة Code for you من Meta for Developers.</p><span class="tag live">عن طريق Telegram</span></div>
+      <div class="card"><h2>TikTok</h2><p>يوسف بيكتب السكريبت ونور بتبعتلك الكابشن والهاشتاجات. التصوير والرفع عليك.</p><span class="tag live">عن طريق Telegram</span></div>
     </div>
   </section>
   <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dName">
@@ -153,7 +153,7 @@ const staff=[
  {id:'fG4wARCTf7MK29G1',name:'المدير',role:'بيوزع المهام ويراجع',tools:'n8n · Gemma',c:1,r:1,col:'#b6f23a',live:1,presets:['خطة محتوى للأسبوع ده','بوستين + ريل عن كورس Python']},
  {id:'bhPqayQvHXm4MwkF',name:'هالة',role:'كاتبة المحتوى',tools:'Gemma · Canva',c:5,r:1,col:'#5ab0ff',live:1,presets:['بوست إعلان عن كورس Python','3 نصايح للمبتدئين في البرمجة']},
  {id:'lP6sVP7BUYbkaW1M',name:'يوسف',role:'كاتب السكريبتات',tools:'Gemma · CapCut',c:1,r:5,col:'#c58bff',live:1,presets:['ريل 30 ثانية: يعني إيه Variable','سكريبت تيك توك عن أول سطر كود']},
- {id:'',name:'نور',role:'النشر والجدولة',tools:'LinkedIn · Facebook',c:4,r:4,col:'#ff7a59',live:0},
+ {id:'U7UHRzaWL14Dcfun',name:'نور',role:'النشر على Telegram',tools:'Facebook · LinkedIn · TikTok',c:4,r:4,col:'#ff7a59',live:1,presets:['جهزي البوست ده للتلات منصات: ','جهزي كابشن تيك توك للسكريبت ده: ']},
  {id:'',name:'حازم',role:'المونتاج',tools:'CapCut',c:6,r:4,col:'#ffc542',live:0},
  {id:'',name:'سلمى',role:'تحليل الصفحة',tools:'Meta Insights',c:4,r:6,col:'#38d39f',live:0}
 ];
