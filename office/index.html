@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Code for you HQ</title>
+<meta name="claude:search" content="مكتب افتراضي ثلاثي الأبعاد لفريق سوشيال ميديا من موظفين ذكاء اصطناعي لصفحة كورسات برمجة. تتحرك بين المكاتب بالأسهم أو باللمس، وتفتح شات مع كل موظف ليكتب بوستات أو سكريبتات. شبيه بلعبة مكتب isometric مع لوحة تحكم جانبية وسجل شغل.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a playful game feel, as the person asked: like the video they shared
+   IDEA an isometric office floor seen from above, each AI employee at a desk with their tools
+   PICTURE the office floor itself, large, with a walking avatar that opens each desk
+   COLOUR deep indigo night office, lime brand accent, one warm coral for "coming soon"
+   TYPE Cairo 800 + Cairo
+   LAYOUT top bar of stats, office in the middle, side menu on the right; phone: bar, office, menu as tabs */
+:root{color-scheme:dark;--bg:#0b0f2a;--panel:#121845;--panel2:#18205a;--line:#27307a;--ink:#eef1ff;--mute:#a7afe0;--lime:#b6f23a;--coral:#ff7a59;--floor1:#4b4f8f;--floor2:#565aa0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Cairo,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 230px;grid-template-areas:"top top" "main side"}
+header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.logo{width:38px;height:38px;border-radius:10px;background:var(--lime);color:#10140a;display:grid;place-items:center;font-weight:800;font-size:15px}
+.brand b{font-size:17px;display:block;line-height:1.1}.brand small{color:var(--mute);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:3px 10px;font-size:13px;white-space:nowrap}
+.chip b{color:var(--lime);margin-inline-start:4px}
+.chip.on{border-color:var(--lime)}
+aside{grid-area:side;background:var(--panel);border-inline-start:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+aside h3{font-size:13px;color:var(--mute);margin:10px 8px 4px;font-weight:600}
+.nav{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 12px;border-radius:10px;border:0;background:none;text-align:start}
+.nav:hover,.nav:focus-visible{background:var(--panel2);outline:none}
+.nav.act{background:var(--panel2);box-shadow:inset -3px 0 0 var(--lime)}
+.nav span.n{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 7px}
+main{grid-area:main;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;padding:14px;overflow:auto}
+.view[hidden]{display:none}
+.floorhead{position:absolute;top:12px;inset-inline:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;z-index:2;pointer-events:none}
+.floorhead>*{pointer-events:auto}
+.floorhead h1{font-size:17px;margin:0;font-weight:800}
+.hint{font-size:13px;color:var(--mute);background:rgba(11,15,42,.7);padding:3px 10px;border-radius:8px}
+#office{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Cairo,system-ui,sans-serif}
+.desk{cursor:pointer}
+.desk:focus-visible .plate rect{stroke:var(--lime);stroke-width:3}
+#me{transition:transform .22s ease-out}
+@media(prefers-reduced-motion:reduce){#me{transition:none}.pulse{animation:none!important}}
+.pulse{animation:pl 1.6s ease-in-out infinite}
+@keyframes pl{50%{opacity:.35}}
+.log{position:absolute;bottom:14px;inset-inline-start:14px;width:min(380px,calc(100% - 28px));background:rgba(18,24,69,.94);border:1px solid var(--line);border-radius:12px;padding:10px 12px;z-index:2}
+.log h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
+.log ul{list-style:none;margin:0;padding:0;max-height:118px;overflow:auto}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;font-size:13px;padding:3px 0;border-top:1px solid #ffffff10}
+.log li b{color:var(--lime)}.log li time{color:var(--mute);white-space:nowrap}
+.pad{position:absolute;bottom:14px;inset-inline-end:14px;display:none;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;z-index:3}
+.pad button{border:1px solid var(--line);background:rgba(24,32,90,.9);border-radius:10px;font-size:18px}
+.pad .ok{background:var(--lime);color:#10140a;font-weight:800;font-size:13px}
+.drawer{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--panel);border-inline-start:1px solid var(--line);z-index:5;display:flex;flex-direction:column;transform:translateX(-105%);transition:transform .25s}
+.drawer.open{transform:none}
+.dh{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;color:#0b0f2a}
+.dh b{display:block}.dh small{color:var(--mute);font-size:13px}
+.x{margin-inline-start:auto;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:none;font-size:20px}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:92%;padding:8px 12px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.m.me{align-self:flex-start;background:var(--lime);color:#10140a}
+.m.ai{align-self:flex-end;background:var(--panel2);border:1px solid var(--line)}
+.m.sys{align-self:center;color:var(--mute);font-size:13px;text-align:center;background:none}
+.m a{color:var(--lime)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.presets button{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 12px;font-size:13px;min-height:36px}
+form.send{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+form.send textarea{flex:1;resize:none;height:64px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+form.send textarea:focus{outline:2px solid var(--lime)}
+form.send button{width:72px;border:0;border-radius:10px;background:var(--lime);color:#10140a;font-weight:800}
+form.send button:disabled{opacity:.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.card h2{margin:0 0 4px;font-size:20px}.card p{margin:0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tag{display:inline-block;font-size:13px;border-radius:6px;padding:0 8px;margin-top:6px}
+.tag.live{background:#b6f23a22;color:var(--lime)}.tag.soon{background:#ff7a5922;color:var(--coral)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--mute);font-weight:600}
+@media(max-width:760px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:"top" "side" "main"}
+aside{flex-direction:row;overflow-x:auto;padding:6px 10px;border-inline-start:0;border-bottom:1px solid var(--line)}
+aside h3{display:none}.nav{flex:none;gap:8px}
+.pad{display:grid}.log,.hint{display:none}#office{top:36px}
+.brand small{display:none}
+}
+@media(hover:none){.pad{display:grid}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">CFY</div><div><b>Code for you HQ</b><small>مقر الشركة الافتراضي · كورسات برمجة</small></div></div>
+  <div class="chips">
+    <span class="chip on">الحالة<b>شغال</b></span>
+    <span class="chip">الموظفين<b id="cStaff">3</b></span>
+    <span class="chip">مهام منفذة<b id="cTasks">0</b></span>
+    <span class="chip">التكلفة<b>0 ج</b></span>
+  </div>
+</header>
+<aside>
+  <h3>نظام الشركة</h3>
+  <button class="nav act" data-v="floor">المكتب</button>
+  <button class="nav" data-v="tasks">المهام <span class="n" id="nTasks">0</span></button>
+  <button class="nav" data-v="team">الفريق <span class="n">6</span></button>
+  <button class="nav" data-v="platforms">المنصات <span class="n">3</span></button>
+</aside>
+<main>
+  <section class="view" id="v-floor" style="padding:0">
+    <div class="floorhead"><h1>دور السوشيال ميديا</h1><span class="hint">الأسهم أو WASD للحركة · Enter يفتح المكتب · أو دوس على أي مكتب</span></div>
+    <svg id="office" viewBox="0 0 780 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="مكتب الشركة"></svg>
+    <div class="log"><h4>آخر شغل متسجل</h4><ul id="log"></ul></div>
+    <div class="pad" aria-label="تحكم الحركة">
+      <span></span><button data-d="up" aria-label="فوق">▲</button><span></span>
+      <button data-d="right" aria-label="يمين">▶</button><button class="ok" data-d="enter">افتح</button><button data-d="left" aria-label="شمال">◀</button>
+      <span></span><button data-d="down" aria-label="تحت">▼</button><span></span>
+    </div>
+  </section>
+  <section class="view" id="v-tasks" hidden>
+    <div class="card"><h2>المهام</h2><p>كل مهمة بعتها لموظف من الشات بتتسجل هنا على الجهاز ده.</p></div>
+    <div class="card scroll"><table><thead><tr><th>الوقت</th><th>الموظف</th><th>المهمة</th></tr></thead><tbody id="taskRows"></tbody></table></div>
+  </section>
+  <section class="view" id="v-team" hidden>
+    <div class="card"><h2>الفريق</h2><p>المكاتب المفعلة شغالة على n8n بموديل Gemma المجاني. الباقي جاي في المراحل الجاية.</p></div>
+    <div class="grid" id="teamGrid"></div>
+  </section>
+  <section class="view" id="v-platforms" hidden>
+    <div class="card"><h2>المنصات</h2><p>النشر بيحصل بعد موافقتك بس.</p></div>
+    <div class="grid">
+      <div class="card"><h2>LinkedIn</h2><p>فيه workflow نشر شغال، هيتوصل بنور.</p><span class="tag soon">المرحلة الجاية</span></div>
+      <div class="card"><h2>Facebook</h2><p>محتاج Page Access Token لصفحة Code for you من Meta for Developers.</p><span class="tag soon">مستني التوكن</span></div>
+      <div class="card"><h2>TikTok</h2><p>يوسف بيجهز السكريبت والكابشن، والرفع يدوي لحد ما TikTok يوافق على الـ App.</p><span class="tag soon">نص تلقائي</span></div>
+    </div>
+  </section>
+  <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dName">
+    <div class="dh"><div class="av" id="dAv"></div><div><b id="dName"></b><small id="dRole"></small></div><button class="x" id="dClose" aria-label="قفل">×</button></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="presets" id="presets"></div>
+    <form class="send" id="send"><textarea id="txt" placeholder="اكتب المهمة…"></textarea><button id="go">ابعت</button></form>
+  </div>
+</main>
+</div>
+<script>
+{
+const N8N='https://n8n.srv2218849.hstgr.cloud/projects/U8v2iOFdjLQ3iQyV/agents/';
+const SERVER='n8n new';
+const staff=[
+ {id:'fG4wARCTf7MK29G1',name:'المدير',role:'بيوزع المهام ويراجع',tools:'n8n · Gemma',c:1,r:1,col:'#b6f23a',live:1,presets:['خطة محتوى للأسبوع ده','بوستين + ريل عن كورس Python']},
+ {id:'bhPqayQvHXm4MwkF',name:'هالة',role:'كاتبة المحتوى',tools:'Gemma · Canva',c:5,r:1,col:'#5ab0ff',live:1,presets:['بوست إعلان عن كورس Python','3 نصايح للمبتدئين في البرمجة']},
+ {id:'lP6sVP7BUYbkaW1M',name:'يوسف',role:'كاتب السكريبتات',tools:'Gemma · CapCut',c:1,r:5,col:'#c58bff',live:1,presets:['ريل 30 ثانية: يعني إيه Variable','سكريبت تيك توك عن أول سطر كود']},
+ {id:'',name:'نور',role:'النشر والجدولة',tools:'LinkedIn · Facebook',c:4,r:4,col:'#ff7a59',live:0},
+ {id:'',name:'حازم',role:'المونتاج',tools:'CapCut',c:6,r:4,col:'#ffc542',live:0},
+ {id:'',name:'سلمى',role:'تحليل الصفحة',tools:'Meta Insights',c:4,r:6,col:'#38d39f',live:0}
+];
+const G=8,TW=88,TH=44,OX=390,OY=150;
+const P=(c,r)=>[OX+(c-r)*TW/2,OY+(c+r)*TH/2];
+const pts=a=>a.map(p=>p.join(',')).join(' ');
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const svg=document.getElementById('office');
+let me={c:3,r:3};
+const blocked=(c,r)=>c<0||r<0||c>=G||r>=G||staff.some(s=>s.c===c&&s.r===r);
+
+function box(cx,cy,w,h,z,top,l,rt){
+ const t=[[cx,cy-z-h/2],[cx+w/2,cy-z],[cx,cy-z+h/2],[cx-w/2,cy-z]];
+ return `<polygon points="${pts([[cx-w/2,cy-z],[cx,cy-z+h/2],[cx,cy+h/2],[cx-w/2,cy]])}" fill="${l}"/>`+
+ `<polygon points="${pts([[cx+w/2,cy-z],[cx,cy-z+h/2],[cx,cy+h/2],[cx+w/2,cy]])}" fill="${rt}"/>`+
+ `<polygon points="${pts(t)}" fill="${top}"/>`;
+}
+function person(x,y,col,dim){
+ const o=dim?' opacity=".45"':'';
+ return `<g${o}><ellipse cx="${x}" cy="${y+4}" rx="15" ry="6" fill="#000" opacity=".25"/>`+
+ `<path d="M${x-12} ${y} q0 -30 12 -30 q12 0 12 30 z" fill="${col}"/>`+
+ `<path d="M${x+1} ${y} q0 -30 11 -30 q0 0 0 30 z" fill="#000" opacity=".15"/>`+
+ `<circle cx="${x}" cy="${y-38}" r="10" fill="#f2c9a0"/><path d="M${x-10} ${y-40} q10 -14 20 0 q-4 -6 -10 -6 q-6 0 -10 6z" fill="#2a1d14"/></g>`;
+}
+function desk(s,i){
+ const [cx,cy]=P(s.c+.5,s.r+.5);
+ let g=`<g class="desk" tabindex="0" role="button" data-i="${i}" aria-label="${esc(s.name)}، ${esc(s.role)}">`;
+ g+=`<polygon points="${pts([P(s.c,s.r),P(s.c+1,s.r),P(s.c+1,s.r+1),P(s.c,s.r+1)])}" fill="${s.col}" opacity=".13"/>`;
+ g+=person(cx-6,cy-6,s.col,!s.live);
+ g+=box(cx+4,cy+8,58,30,22,'#e9ecff','#b9bfe6','#cfd4f5');
+ g+=`<polygon points="${pts([[cx-14,cy-20],[cx+12,cy-33],[cx+12,cy-13],[cx-14,cy+0]])}" fill="#1a1f4d"/>`;
+ g+=`<polygon points="${pts([[cx-12,cy-19],[cx+10,cy-30],[cx+10,cy-15],[cx-12,cy-3]])}" fill="${s.live?s.col:'#3a4070'}" opacity="${s.live?.55:1}"${s.live?' class="pulse"':''}/>`;
+ const w=Math.max(s.name.length,s.role.length)*8+34, py=cy-80;
+ g+=`<g class="plate"><rect x="${cx-w/2}" y="${py}" width="${w}" height="42" rx="8" fill="#0b0f2a" stroke="${s.live?s.col:'#3a4070'}"/>`;
+ g+=`<text x="${cx}" y="${py+18}" text-anchor="middle" fill="#eef1ff" font-size="15" font-weight="800">${esc(s.name)}${s.live?'':' · قريباً'}</text>`;
+ g+=`<text x="${cx}" y="${py+35}" text-anchor="middle" fill="#a7afe0" font-size="12">${esc(s.tools)}</text></g></g>`;
+ return {z:s.c+s.r,svg:g};
+}
+function draw(){
+ const top=110;
+ let h=`<defs><linearGradient id="wl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2266"/><stop offset="1" stop-color="#2b3290"/></linearGradient></defs>`;
+ const a=P(0,0),b=P(G,0),c=P(G,G),d=P(0,G);
+ h+=`<polygon points="${pts([d,a,[a[0],a[1]-top],[d[0],d[1]-top]])}" fill="url(#wl)"/>`;
+ h+=`<polygon points="${pts([a,b,[b[0],b[1]-top],[a[0],a[1]-top]])}" fill="#232a7c"/>`;
+ for(let k=0;k<3;k++){const p=P(0,1.2+k*1.9),q=P(0,2.6+k*1.9);h+=`<polygon points="${pts([[p[0],p[1]-80],[q[0],q[1]-80],[q[0],q[1]-30],[p[0],p[1]-30]])}" fill="#0e1240" stroke="#3a4296"/>`;}
+ const s1=P(1.5,0),s2=P(5.5,0);
+ h+=`<polygon points="${pts([[s1[0],s1[1]-92],[s2[0],s2[1]-92],[s2[0],s2[1]-40],[s1[0],s1[1]-40]])}" fill="#0b0f2a" stroke="#b6f23a" stroke-width="2"/>`;
+ const sm=P(3.5,0);
+ h+=`<text x="${sm[0]}" y="${sm[1]-60}" text-anchor="middle" fill="#b6f23a" font-size="20" font-weight="800" transform="skewY(26.6)" transform-origin="${sm[0]} ${sm[1]-60}">CODE FOR YOU</text>`;
+ for(let r=0;r<G;r++)for(let c2=0;c2<G;c2++)h+=`<polygon points="${pts([P(c2,r),P(c2+1,r),P(c2+1,r+1),P(c2,r+1)])}" fill="${(r+c2)%2?'var(--floor1)':'var(--floor2)'}"/>`;
+ h+=`<polygon points="${pts([b,c,[c[0],c[1]+14],[b[0],b[1]+14]])}" fill="#2a2e66"/><polygon points="${pts([c,d,[d[0],d[1]+14],[c[0],c[1]+14]])}" fill="#1f2358"/>`;
+ const items=staff.map(desk);
+ [[7,0],[0,7],[7,7],[3,0]].forEach(([c2,r])=>{const [x,y]=P(c2+.5,r+.5);items.push({z:c2+r,svg:box(x,y+4,26,13,16,'#6d4b3a','#4a3328','#5a3e30')+`<circle cx="${x}" cy="${y-24}" r="14" fill="#2f9e5b"/><circle cx="${x+6}" cy="${y-30}" r="9" fill="#46c477"/>`})});
+ items.sort((p,q)=>p.z-q.z);
+ h+=items.map(i=>i.svg).join('');
+ h+=`<g id="me">${person(0,0,'#b6f23a',0)}<ellipse cx="0" cy="4" rx="22" ry="9" fill="none" stroke="#b6f23a" stroke-width="2"/><rect x="-18" y="-72" width="36" height="20" rx="6" fill="#b6f23a"/><text x="0" y="-57" text-anchor="middle" font-size="13" font-weight="800" fill="#10140a">انت</text></g>`;
+ svg.innerHTML=h;
+ place();
+}
+function place(){const [x,y]=P(me.c+.5,me.r+.5);const g=document.getElementById('me');g.style.transform=`translate(${x}px,${y}px)`;svg.appendChild(g);}
+function near(){return staff.findIndex(s=>Math.abs(s.c-me.c)+Math.abs(s.r-me.r)===1);}
+function move(d){
+ const m={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];if(!m)return;
+ const nc=me.c+m[0],nr=me.r+m[1];if(!blocked(nc,nr)){me={c:nc,r:nr};place();}
+}
+function goTo(i){const s=staff[i];const opts=[[s.c,s.r+1],[s.c+1,s.r],[s.c-1,s.r],[s.c,s.r-1]].filter(([c,r])=>!blocked(c,r));if(opts[0])me={c:opts[0][0],r:opts[0][1]};place();openDesk(i);}
+
+/* log */
+const KEY='cfy-log-v1';
+let log=[];
+try{log=JSON.parse(localStorage.getItem(KEY)||'null')||[]}catch(e){log=[]}
+if(!log.length)log=[{t:Date.now(),who:'هالة',what:'كتبت بوست إعلان عن كورس Python للمبتدئين (أول اختبار)'}];
+function saveLog(){try{localStorage.setItem(KEY,JSON.stringify(log.slice(0,200)))}catch(e){}}
+function stamp(t){const d=new Date(t);return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
+function renderLog(){
+ document.getElementById('log').innerHTML=log.slice(0,8).map(l=>`<li><b>${esc(l.who)}</b><span>${esc(l.what)}</span><time>${esc(stamp(l.t))}</time></li>`).join('');
+ document.getElementById('taskRows').innerHTML=log.map(l=>`<tr><td style="white-space:nowrap">${esc(stamp(l.t))}</td><td>${esc(l.who)}</td><td>${esc(l.what)}</td></tr>`).join('');
+ document.getElementById('cTasks').textContent=log.length;document.getElementById('nTasks').textContent=log.length;
+}
+function renderTeam(){
+ document.getElementById('teamGrid').innerHTML=staff.map(s=>`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:${s.col}">${esc(s.name[0])}</div><div><h2 style="font-size:17px">${esc(s.name)}</h2><p>${esc(s.role)}</p></div></div><p style="margin-top:8px">${esc(s.tools)}</p><span class="tag ${s.live?'live':'soon'}">${s.live?'شغال على n8n':'قريباً'}</span>${s.live?` <a style="color:var(--lime);font-size:13px" href="${N8N+s.id}">افتح في n8n</a>`:''}</div>`).join('');
+}
+
+/* chat */
+const dr=document.getElementById('drawer'),msgs=document.getElementById('msgs'),txt=document.getElementById('txt'),go=document.getElementById('go');
+let cur=-1;const sessions={},threads={};
+let mcp=null,mcpTried=false;
+window.claude?.use?.('mcp').then(m=>{mcp=m;mcpTried=true}).catch(()=>{mcpTried=true});
+function bubble(cls,text,i){const el=document.createElement('div');el.className='m '+cls;el.textContent=text;(threads[i]=threads[i]||[]).push([cls,text]);if(i===cur)msgs.appendChild(el);msgs.scrollTop=msgs.scrollHeight;}
+function openDesk(i){
+ cur=i;const s=staff[i];
+ document.getElementById('dName').textContent=s.name;document.getElementById('dRole').textContent=s.role+' · '+s.tools;
+ const av=document.getElementById('dAv');av.textContent=s.name[0];av.style.background=s.col;
+ msgs.innerHTML='';
+ if(!threads[i]){threads[i]=[];bubble('ai',s.live?`أهلاً، أنا ${s.name}. ابعتلي المهمة وأنا أشتغل عليها.`:`مكتب ${s.name} لسه بيتجهز. هيشتغل في المرحلة الجاية.`,i);}
+ else threads[i].forEach(([c,t])=>{const el=document.createElement('div');el.className='m '+c;el.textContent=t;msgs.appendChild(el)});
+ document.getElementById('presets').innerHTML=(s.presets||[]).map(p=>`<button type="button">${esc(p)}</button>`).join('');
+ txt.disabled=go.disabled=!s.live;
+ dr.classList.add('open');if(s.live)txt.focus();
+}
+document.getElementById('presets').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){txt.value=e.target.textContent;txt.focus()}});
+document.getElementById('dClose').onclick=()=>{dr.classList.remove('open');cur=-1;svg.focus?.()};
+document.getElementById('send').addEventListener('submit',async e=>{
+ e.preventDefault();const s=staff[cur],i=cur,q=txt.value.trim();if(!q||!s.live)return;
+ txt.value='';bubble('me',q,i);
+ log.unshift({t:Date.now(),who:s.name,what:q});saveLog();renderLog();
+ if(!mcp){
+  bubble('sys',mcpTried?'الصفحة مش متوصلة بـ n8n من هنا. افتحها من حسابك على claude.ai ووافق على ربط n8n، أو كلم الموظف من n8n مباشرة:':'بستنى الربط مع n8n… جرب تاني بعد ثواني، أو كلم الموظف من n8n مباشرة:',i);
+  const a=document.createElement('div');a.className='m sys';a.innerHTML=`<a href="${N8N+s.id}">افتح ${esc(s.name)} في n8n</a>`;msgs.appendChild(a);return;
+ }
+ go.disabled=true;bubble('sys',`${s.name} بيشتغل…`,i);
+ try{
+  const req={type:'message',message:q};if(sessions[i])req.sessionId=sessions[i];
+  const res=await mcp.callTool(SERVER,'call_agent',{agentId:s.id,request:req});
+  const p=res?.payload||{};
+  if(p.sessionId)sessions[i]=p.sessionId;
+  bubble('ai',p.response||(typeof p==='string'?p:'خلصت، بس مفيش رد نصي.'),i);
+ }catch(err){
+  const msg=String(err?.message||err?.code||err);
+  bubble('sys',/quota|high demand|429/i.test(msg)?'الموديل المجاني وصل للحد في الدقيقة دي. استنى دقيقة وابعت تاني.':'حصلت مشكلة: '+msg,i);
+ }finally{go.disabled=false}
+});
+
+/* input */
+svg.addEventListener('click',e=>{const d=e.target.closest('.desk');if(d)goTo(+d.dataset.i)});
+svg.addEventListener('keydown',e=>{const d=e.target.closest?.('.desk');if(d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();goTo(+d.dataset.i)}});
+const keys={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+document.addEventListener('keydown',e=>{
+ if(e.target.tagName==='TEXTAREA'){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('send').requestSubmit()}return}
+ if(e.key==='Escape'&&dr.classList.contains('open')){dr.classList.remove('open');cur=-1;return}
+ if(document.getElementById('v-floor').hidden)return;
+ if(keys[e.code]){e.preventDefault();move(keys[e.code])}
+ else if(e.key==='Enter'&&!e.target.closest?.('.desk')){const i=near();if(i>=0){e.preventDefault();openDesk(i)}}
+});
+document.querySelector('.pad').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(d==='enter'){const i=near();if(i>=0)openDesk(i)}else if(d)move(d)});
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('act',x===b));
+ document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);
+ dr.classList.remove('open');
+});
+document.getElementById('cStaff').textContent=staff.filter(s=>s.live).length;
+draw();renderLog();renderTeam();
+}
+</script>
+</body>
+</html>
