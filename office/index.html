@@ -130,11 +130,11 @@ aside h3{display:none}.nav{flex:none;gap:8px}
     <div class="grid" id="teamGrid"></div>
   </section>
   <section class="view" id="v-platforms" hidden>
-    <div class="card"><h2>المنصات</h2><p>مفيش حاجة بتتنشر لوحدها: نور بتبعتلك كل بوست جاهز على Telegram وانت اللي بتنشره.</p></div>
+    <div class="card"><h2>المنصات</h2><p>مفيش حاجة بتتنشر لوحدها: آسية بتبعتلك كل بوست جاهز على Telegram بعد ما نهى تراجعه، وانت اللي بتنشره.</p></div>
     <div class="grid">
-      <div class="card"><h2>LinkedIn</h2><p>نور بتجهز النسخة وتبعتهالك على Telegram تنشرها. النشر التلقائي محتاج ربط حساب LinkedIn بـ n8n.</p><span class="tag live">عن طريق Telegram</span></div>
-      <div class="card"><h2>Facebook</h2><p>نور بتجهز النسخة على Telegram. النشر التلقائي محتاج Page Access Token لصفحة Code for you من Meta for Developers.</p><span class="tag live">عن طريق Telegram</span></div>
-      <div class="card"><h2>TikTok</h2><p>يوسف بيكتب السكريبت ونور بتبعتلك الكابشن والهاشتاجات. التصوير والرفع عليك.</p><span class="tag live">عن طريق Telegram</span></div>
+      <div class="card"><h2>LinkedIn</h2><p>آسية بتجهز النسخة وتبعتهالك على Telegram تنشرها. النشر التلقائي محتاج ربط حساب LinkedIn بـ n8n.</p><span class="tag live">عن طريق Telegram</span></div>
+      <div class="card"><h2>Facebook</h2><p>آسية بتجهز النسخة على Telegram. النشر التلقائي محتاج Page Access Token لصفحة Code for you من Meta for Developers.</p><span class="tag live">عن طريق Telegram</span></div>
+      <div class="card"><h2>TikTok</h2><p>يوسف بيكتب السكريبت وآسية بتبعتلك الكابشن والهاشتاجات. التصوير والرفع عليك.</p><span class="tag live">عن طريق Telegram</span></div>
     </div>
   </section>
   <div class="drawer" id="drawer" role="dialog" aria-modal="false" aria-labelledby="dName">
@@ -150,11 +150,11 @@ aside h3{display:none}.nav{flex:none;gap:8px}
 const N8N='https://n8n.srv2218849.hstgr.cloud/projects/U8v2iOFdjLQ3iQyV/agents/';
 const SERVER='n8n new';
 const staff=[
- {id:'fG4wARCTf7MK29G1',name:'المدير',role:'بيوزع المهام ويراجع',tools:'n8n · Gemma',c:1,r:1,col:'#b6f23a',live:1,presets:['خطة محتوى للأسبوع ده','بوستين + ريل عن كورس Python']},
- {id:'bhPqayQvHXm4MwkF',name:'هالة',role:'كاتبة المحتوى',tools:'Gemma · Canva',c:5,r:1,col:'#5ab0ff',live:1,presets:['بوست إعلان عن كورس Python','3 نصايح للمبتدئين في البرمجة']},
+ {id:'fG4wARCTf7MK29G1',name:'المدير',role:'بيوزع المهام ويسلم',tools:'n8n · Gemma',c:1,r:1,col:'#b6f23a',live:1,presets:['خطة محتوى للأسبوع ده','بوستين + ريل عن كورس Python']},
+ {id:'bhPqayQvHXm4MwkF',name:'عمر',role:'كاتب المحتوى',tools:'Gemma · Canva',c:5,r:1,col:'#5ab0ff',live:1,presets:['بوست إعلان عن كورس Python','3 نصايح للمبتدئين في البرمجة']},
  {id:'lP6sVP7BUYbkaW1M',name:'يوسف',role:'كاتب السكريبتات',tools:'Gemma · CapCut',c:1,r:5,col:'#c58bff',live:1,presets:['ريل 30 ثانية: يعني إيه Variable','سكريبت تيك توك عن أول سطر كود']},
- {id:'U7UHRzaWL14Dcfun',name:'نور',role:'النشر على Telegram',tools:'Facebook · LinkedIn · TikTok',c:4,r:4,col:'#ff7a59',live:1,presets:['جهزي البوست ده للتلات منصات: ','جهزي كابشن تيك توك للسكريبت ده: ']},
- {id:'',name:'حازم',role:'المونتاج',tools:'CapCut',c:6,r:4,col:'#ffc542',live:0},
+ {id:'U7UHRzaWL14Dcfun',name:'آسية',role:'النشر على Telegram',tools:'Facebook · LinkedIn · TikTok',c:4,r:4,col:'#ff7a59',live:1,presets:['جهزي البوست ده للتلات منصات: ','جهزي كابشن تيك توك للسكريبت ده: ']},
+ {id:'p9swZQcBNcgx8R8E',name:'نهى',role:'المراجِعة',tools:'مراجعة الجودة',c:6,r:4,col:'#ffc542',live:1,presets:['راجعي البوست ده: ','راجعي السكريبت ده: ']},
  {id:'',name:'سلمى',role:'تحليل الصفحة',tools:'Meta Insights',c:4,r:6,col:'#38d39f',live:0}
 ];
 const G=8,TW=88,TH=44,OX=390,OY=150;
@@ -225,7 +225,7 @@ function goTo(i){const s=staff[i];const opts=[[s.c,s.r+1],[s.c+1,s.r],[s.c-1,s.r
 const KEY='cfy-log-v1';
 let log=[];
 try{log=JSON.parse(localStorage.getItem(KEY)||'null')||[]}catch(e){log=[]}
-if(!log.length)log=[{t:Date.now(),who:'هالة',what:'كتبت بوست إعلان عن كورس Python للمبتدئين (أول اختبار)'}];
+if(!log.length)log=[{t:Date.now(),who:'عمر',what:'كتب بوست اليوم واتراجع من نهى'}];
 function saveLog(){try{localStorage.setItem(KEY,JSON.stringify(log.slice(0,200)))}catch(e){}}
 function stamp(t){const d=new Date(t);return d.toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}
 function renderLog(){
