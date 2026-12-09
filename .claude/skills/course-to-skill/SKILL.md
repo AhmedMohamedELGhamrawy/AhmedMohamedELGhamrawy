@@ -51,6 +51,39 @@ python3 scripts/process_lessons.py <videos_dir> <work_dir>/lessons --lang ar --m
 Show the user the course map (sections, lesson count, total time) and agree
 on scope — e.g. skip intros, live-call recordings, community/level sections.
 
+### Website mode (studying straight from the course site)
+
+Use this when the user wants the agent to study from the course website
+(Skool, Udemy, Teachable, an instructor's own site …) through their own
+logged-in Chrome (Claude in Chrome tools, `mcp__claude-in-chrome__*`; read the
+chrome-browser skill first). The user logs in themselves; never type or ask
+for their password.
+
+1. **Map the course.** Open the course page in a new tab, expand every
+   section, and write `<work_dir>/lessons/course_map.md` (section, lesson
+   title, length, lesson URL). Show it to the user and agree on scope.
+2. **Per lesson**, open the lesson URL and save into
+   `<work_dir>/lessons/<NNN>_<slug>/`:
+   - **Transcript — prefer the platform's own.** Look for a Transcript /
+     Captions / CC panel (Udemy: "Transcript" button under the player;
+     Skool: often a Loom/YouTube/Vimeo embed with its own transcript or CC).
+     Read the panel text with timestamps into `transcript.md`. If the page has
+     a text lesson / description / attached resources, save those too.
+   - **No transcript available:** play the video and turn on captions if any,
+     reading them as it plays; otherwise tell the user this lesson needs the
+     video file (or audio) for Whisper, and move on.
+   - **Screen:** seek the player to the moments the transcript refers to the
+     screen (UI, settings, prompts, code, slides) and take screenshots; save
+     them as `frames/tMMMMs.jpg` with the timestamp. Also take one every ~1–2
+     minutes for visual lessons. Copy exact on-screen values into notes.
+3. Keep a progress line in `<work_dir>/progress.md` (last lesson done) so the
+   run can stop and resume in a later session.
+4. Go through lessons at a normal pace — don't hammer the site, don't
+   download or rip protected video streams, and stop if the site shows a
+   rate-limit or abuse warning.
+
+Then continue with Phase 3 exactly as with files.
+
 ## Phase 3 — Study (notes per section)
 
 For each section, read the transcripts in order and write
