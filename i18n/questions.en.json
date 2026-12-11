@@ -900,14 +900,14 @@
   "e": "The Prophet ﷺ and Abu Bakr hired Abdullah ibn Urayqit as a guide for the journey."
  },
  "91": {
-  "q": "What is the name of the cave in which the Prophet ﷺ and his companion hid during the Hijrah?",
+  "q": "How many nights did the Prophet ﷺ and Abu Bakr stay in the Cave of Thawr during the Hijrah?",
   "o": [
-   "The Cave of Hira",
-   "The Cave of al-Nur",
-   "The Cave of Uhud",
-   "The Cave of Thawr"
+   "One night",
+   "Three nights",
+   "Seven nights",
+   "Ten nights"
   ],
-  "e": "The Prophet ﷺ and Abu Bakr hid in the Cave of Thawr on the route of the Hijrah."
+  "e": "The Prophet ﷺ and Abu Bakr stayed three nights in the Cave of Thawr until the search died down, then set out for Madinah (al-Bukhari)."
  },
  "92": {
   "q": "Who pursued the Prophet ﷺ during the Hijrah, hoping to win the reward offered by Quraysh?",
@@ -1000,14 +1000,14 @@
   "e": "The Prophet ﷺ prayed for Ibn Abbas to be granted wisdom and understanding of the Book."
  },
  "101": {
-  "q": "Which Companion was known as \"ذات النطاقين\" (Dhat al-Nitaqayn, \"the one with the two waistbands\")?",
+  "q": "Which female Companion was known as Dhat an-Nitaqayn (the one with the two waistbands)?",
   "o": [
    "Safiyyah bint Abd al-Muttalib",
    "Rufaydah al-Aslamiyyah",
    "Umm Ayman",
    "Asma bint Abi Bakr"
   ],
-  "e": "Asma bint Abi Bakr was given the title Dhat al-Nitaqayn because of her service during the Hijrah."
+  "e": "Asma' bint Abi Bakr was given this name because she tore her waistband in two to tie up the food of the Prophet ﷺ and Abu Bakr on the night of the Hijrah (al-Bukhari)."
  },
  "102": {
   "q": "Which Companion was the Prophet's ﷺ cousin and the husband of Fatimah?",
@@ -1620,14 +1620,14 @@
   "e": "The five pillars of Islam, in order, are: the two testimonies of faith, prayer, Zakah, fasting in Ramadan, and then Hajj."
  },
  "163": {
-  "q": "Which prayer contains no bowing and no prostration?",
+  "q": "How many rak'ahs is the Maghrib prayer?",
   "o": [
-   "The Duha prayer",
-   "The funeral prayer",
-   "The prayer for rain",
-   "The Witr prayer"
+   "Two rak'ahs",
+   "Three rak'ahs",
+   "Four rak'ahs",
+   "One rak'ah"
   ],
-  "e": "The funeral prayer consists of takbirs and supplications and has no bowing or prostration."
+  "e": "Maghrib is three rak'ahs, and the imam recites aloud in the first two."
  },
  "164": {
   "q": "What condition must be met for the prayer to be valid?",
@@ -1720,14 +1720,14 @@
   "e": "The hadith states that Surah al-Ikhlas is equal to one-third of the Quran in reward and merit."
  },
  "173": {
-  "q": "What is the ruling on being dutiful to one's parents?",
+  "q": "What is the ruling on cheating in buying and selling?",
   "o": [
-   "Disliked",
-   "Only recommended",
    "Permissible",
-   "Obligatory"
+   "Only disliked",
+   "Forbidden",
+   "Recommended"
   ],
-  "e": "Dutifulness to parents is among the greatest obligations after affirming the Oneness of Allah."
+  "e": "Cheating in trade is forbidden, as the Prophet ﷺ said: \"Whoever cheats us is not one of us\" (Muslim)."
  },
  "174": {
   "q": "What should a Muslim do if he is unsure how many rak'ahs he has prayed and cannot lean toward either number?",
@@ -1890,24 +1890,24 @@
   "e": "Al-Fatihah is called the Mother of the Book because it contains the core aims of the Quran and because prayer is not valid without it."
  },
  "190": {
-  "q": "Which surah is equal to one-third of the Quran?",
+  "q": "How many surahs are in the Quran?",
   "o": [
-   "Al-Fatihah",
-   "Al-Ikhlas",
-   "Al-Mulk",
-   "Al-Qadr"
+   "110 surahs",
+   "114 surahs",
+   "120 surahs",
+   "100 surahs"
   ],
-  "e": "The hadith states that Surah al-Ikhlas is equal to one-third of the Quran in reward."
+  "e": "The Quran has 114 surahs, beginning with al-Fatihah and ending with an-Nas."
  },
  "191": {
-  "q": "Which surah is known as \"the Mother of the Book\" (Umm al-Kitab)?",
+  "q": "What is the longest surah in the Quran?",
   "o": [
-   "Surah al-Fatihah",
+   "Surah Al Imran",
    "Surah al-Baqarah",
-   "Surah Ya-Sin",
-   "Surah al-Ikhlas"
+   "Surah an-Nisa'",
+   "Surah al-A'raf"
   ],
-  "e": "Surah al-Fatihah is called the Mother of the Book because recitation of the Quran opens with it and it is recited in every rak'ah."
+  "e": "Surah al-Baqarah is the longest surah in the Quran, with 286 verses."
  },
  "192": {
   "q": "Which surah is given the name \"the Heart of the Quran\"?",
@@ -1930,7 +1930,7 @@
   "e": "Surah al-Nas ends with seeking refuge in Allah from the evil of the retreating whisperer."
  },
  "194": {
-  "q": "How many times does the Basmalah appear within Surah al-Naml?",
+  "q": "How many times does the Basmalah appear in Surah an-Naml, counting the one at its start?",
   "o": [
    "Twice",
    "Once",
@@ -2310,14 +2310,14 @@
   "e": "The Prophet's ﷺ she-camel was famously known as al-Qaswa."
  },
  "232": {
-  "q": "Which ancestor of the Prophet ﷺ was the father of Abd al-Muttalib?",
+  "q": "Who was the father of Abd al-Muttalib, the Prophet's ﷺ grandfather?",
   "o": [
    "Qusayy",
    "Abd Shams",
    "Abd Manaf",
    "Hashim"
   ],
-  "e": "Hashim was the father of Abd al-Muttalib, and the Prophet's ﷺ lineage traces back to him as a near ancestor."
+  "e": "Hashim ibn Abd Manaf was Abd al-Muttalib's father, so the Prophet's ﷺ lineage is Muhammad ibn Abdullah ibn Abd al-Muttalib ibn Hashim."
  },
  "233": {
   "q": "How old was the Prophet ﷺ when revelation began?",
@@ -2610,14 +2610,14 @@
   "e": "Abdullah ibn Abbas was one of the leading scholars among the Companions."
  },
  "262": {
-  "q": "Which Companion used to write for the Prophet ﷺ?",
+  "q": "Which Companion was one of the scribes who wrote down the revelation for the Prophet ﷺ?",
   "o": [
-   "Khalid ibn Sa'id ibn al-As",
-   "Abu Jahl",
+   "Abu Hurayrah",
+   "Salman al-Farisi",
    "Zayd ibn Thabit",
-   "Both Khalid and Zayd are reported as scribes"
+   "Bilal ibn Rabah"
   ],
-  "e": "It is reported that Zayd ibn Thabit, Khalid ibn Sa'id and others wrote for the Prophet ﷺ on various occasions."
+  "e": "Zayd ibn Thabit was one of the best-known scribes of the revelation for the Prophet ﷺ."
  },
  "263": {
   "q": "Which Companion was called the disciple (hawari) of the Messenger of Allah ﷺ?",
@@ -2670,14 +2670,14 @@
   "e": "Umm Ammarah is Nusaybah bint Ka'b al-Ansariyyah."
  },
  "268": {
-  "q": "Who was the first envoy in Islam to Madinah?",
+  "q": "Which Companion's opinion was confirmed by the Quran about the Station of Ibrahim, the hijab and the captives of Badr?",
   "o": [
-   "Mus'ab ibn Umayr",
-   "Bilal",
-   "Mu'adh",
-   "Zayd"
+   "Abu Bakr as-Siddiq",
+   "Umar ibn al-Khattab",
+   "Uthman ibn Affan",
+   "Ali ibn Abi Talib"
   ],
-  "e": "The Prophet ﷺ sent Mus'ab ibn Umayr to Madinah to teach people the Quran and Islam."
+  "e": "Umar ibn al-Khattab said: \"My Lord agreed with me in three things: the Station of Ibrahim, the hijab, and the captives of Badr\" (Muslim)."
  },
  "269": {
   "q": "Who was the first child to believe in Islam?",
@@ -2720,24 +2720,24 @@
   "e": "The Prophet ﷺ sent Abdullah ibn Hudhafah al-Sahmi with a letter inviting Khosrow, King of Persia, to Islam."
  },
  "273": {
-  "q": "Which Companion did the Prophet ﷺ send to Yemen toward the end of his life?",
+  "q": "Which Companion did the Prophet ﷺ send to Yemen, and who then came back from there to join him at the Farewell Pilgrimage?",
   "o": [
    "Ali ibn Abi Talib",
    "Talhah ibn Ubaydullah",
    "Uthman ibn Affan",
    "Al-Zubayr ibn al-Awwam"
   ],
-  "e": "The Prophet ﷺ sent Ali to Yemen in the last part of his life."
+  "e": "The Prophet ﷺ sent Ali to Yemen, and Ali returned from there with sacrificial animals and joined him at the Farewell Pilgrimage (Muslim, from the hadith of Jabir)."
  },
  "274": {
-  "q": "Which Companion did the Prophet ﷺ send to Khosrow (Kisra)?",
+  "q": "Which Companion bought the well of Rumah and gave it to the Muslims?",
   "o": [
-   "Abdullah ibn Hudhafah al-Sahmi",
-   "Amr ibn al-As",
-   "Hudhayfah ibn al-Yaman",
-   "Adi ibn Hatim"
+   "Abd ar-Rahman ibn Awf",
+   "Uthman ibn Affan",
+   "Talhah ibn Ubaydillah",
+   "Sa'd ibn Ubadah"
   ],
-  "e": "The Prophet ﷺ sent Abdullah ibn Hudhafah with his letter to Khosrow."
+  "e": "The Prophet ﷺ encouraged buying the well of Rumah for the Muslims, and Uthman ibn Affan bought it and gave it to them (at-Tirmidhi and an-Nasa'i)."
  },
  "275": {
   "q": "Which Companion was famous for his beautiful voice in reciting the Quran?",
@@ -2820,14 +2820,14 @@
   "e": "Hanzalah was martyred while in a state of major ritual impurity, so the angels washed him, as is reported."
  },
  "283": {
-  "q": "Which Companion led the Muslim army at the Battle of al-Yamamah?",
+  "q": "Who commanded the Muslim army at the Battle of al-Yamamah, where Musaylimah the Liar was killed?",
   "o": [
    "Abu Ubaydah ibn al-Jarrah",
    "Shurahbil ibn Hasanah",
    "Khalid ibn al-Walid",
    "Al-Muthanna ibn Harithah"
   ],
-  "e": "Khalid ibn al-Walid led the Muslim army at the Battle of al-Yamamah."
+  "e": "Khalid ibn al-Walid led the Muslim army at al-Yamamah in 11 AH, during Abu Bakr's caliphate, and Musaylimah the Liar was killed in that battle."
  },
  "284": {
   "q": "Which Companion led the conquest of Egypt?",
@@ -2870,14 +2870,14 @@
   "e": "Abdullah ibn Umm Maktum was one of the Prophet's ﷺ muezzins in Madinah."
  },
  "288": {
-  "q": "Which Companion was one of the Prophet's ﷺ envoys to the tribes during the Hajj season?",
+  "q": "Which Companion did the Prophet ﷺ send to Madinah after the First Pledge of al-Aqabah to teach its people the Quran?",
   "o": [
    "Mus'ab ibn Umayr",
    "Abu Dharr al-Ghifari",
    "Ammar ibn Yasir",
    "Bilal ibn Rabah"
   ],
-  "e": "The Prophet ﷺ sent Mus'ab ibn Umayr to Madinah as a teacher and caller to Islam."
+  "e": "The Prophet ﷺ sent Mus'ab ibn Umayr to Madinah with the people of the First Pledge of al-Aqabah to teach them the Quran and Islam, and many of its people accepted Islam through him."
  },
  "289": {
   "q": "Which Companion was a scribe of the revelation and later compiled the Quran?",
@@ -2900,14 +2900,14 @@
   "e": "The Battle of the Camel was so named because Aishah was leading the army from atop a camel."
  },
  "291": {
-  "q": "Which Companion is known as \"the Interpreter of the Quran\"?",
+  "q": "Which Companion did the Prophet ﷺ pair as a brother with Sa'd ibn ar-Rabi', who then offered him half his wealth?",
   "o": [
-   "Ibn Abbas",
-   "Abu Musa",
-   "Anas",
-   "Ibn Umar"
+   "Abd ar-Rahman ibn Awf",
+   "Mus'ab ibn Umayr",
+   "Ammar ibn Yasir",
+   "Salman al-Farisi"
   ],
-  "e": "Abdullah ibn Abbas became known as the Interpreter of the Quran because of his vast knowledge of tafsir."
+  "e": "The Prophet ﷺ made Abd ar-Rahman ibn Awf and Sa'd ibn ar-Rabi' brothers. Sa'd offered him half his wealth, and Abd ar-Rahman said, \"May Allah bless your family and wealth for you; show me the way to the market\" (al-Bukhari)."
  },
  "292": {
   "q": "Who was the first to establish an organised public treasury (Bayt al-Mal) in Islam?",
@@ -3120,7 +3120,7 @@
   "e": "Allah alone possesses absolute knowledge of the Unseen, and He may reveal some of it to His messengers through revelation."
  },
  "313": {
-  "q": "What is the first stage of a person's reckoning mentioned in the texts?",
+  "q": "Which of these do the texts say will happen to a person on the Day of Judgement?",
   "o": [
    "Distributing wealth",
    "Returning to this world",
@@ -3800,14 +3800,14 @@
   "e": "Surah al-Talaq is called \"the Lesser Surah of Women\" because of its many rulings on divorce and the waiting period."
  },
  "381": {
-  "q": "In which surah is the story of Prophet Ayyub (Job) and his patience in affliction told?",
+  "q": "In which surah does Allah say of Ayyub (Job): \"Indeed, We found him patient. What an excellent servant! He constantly turned back to Allah\"?",
   "o": [
    "Surah Sad",
    "Surah al-Anbiya'",
    "Surah al-Saffat",
    "Surah al-Qalam"
   ],
-  "e": "The story of Prophet Ayyub's patience in affliction appears in Surah Sad and Surah al-Anbiya'."
+  "e": "This verse is in Surah Sad (verse 44). The story of Ayyub is also mentioned in Surah al-Anbiya'."
  },
  "382": {
   "q": "In which surah is Zayd ibn Harithah mentioned by name?",
@@ -3840,7 +3840,7 @@
   "e": "The details of the story of Yunus and the whale are given in Surah al-Saffat."
  },
  "385": {
-  "q": "Which surah is named after an insect that spoke in the story of Prophet Sulayman (Solomon)?",
+  "q": "Which surah is named after an insect that warned its colony about the army of Prophet Sulayman (Solomon)?",
   "o": [
    "Surah al-Naml (The Ants)",
    "Surah al-Nahl (The Bees)",
@@ -3860,14 +3860,14 @@
   "e": "Surah al-Hadid (Iron) is the surah named after a metal."
  },
  "387": {
-  "q": "Which surah named after a prophet is the only one bearing his name and tells his story as one continuous narrative?",
+  "q": "Which surah tells a prophet's whole story in one continuous account, and opens with \"We relate to you the best of stories\"?",
   "o": [
    "Yunus",
    "Ibrahim",
    "Hud",
    "Yusuf"
   ],
-  "e": "Surah Yusuf is the only surah named after Prophet Yusuf (Joseph), and it presents his story as one continuous narrative."
+  "e": "Surah Yusuf tells the story of Yusuf (Joseph) from beginning to end in one continuous account, and near its start says: \"We relate to you the best of stories\" (Yusuf 12:3)."
  },
  "388": {
   "q": "Which surah is named after a stage in the creation of the embryo mentioned in the Quran?",
@@ -4620,14 +4620,14 @@
   "e": "Al-Mundhir ibn Amr was the leader of the reciters who were martyred at Bi'r Ma'unah."
  },
  "463": {
-  "q": "Which Companion advised expelling the Jewish tribe of Banu Qaynuqa'?",
+  "q": "Which Companion renounced his alliance with the Jewish tribe of Banu Qaynuqa' when they broke their treaty?",
   "o": [
    "Ubadah ibn al-Samit",
    "Hudhayfah ibn al-Yaman",
    "Sa'd ibn Mu'adh",
    "Abu Dujanah"
   ],
-  "e": "Ubadah ibn al-Samit was among those who publicly renounced his alliance with Banu Qaynuqa'."
+  "e": "Ubadah ibn as-Samit was an ally of Banu Qaynuqa', and when they broke the treaty he renounced the alliance for the sake of Allah and His Messenger, unlike Abdullah ibn Ubayy ibn Salul, who held on to it."
  },
  "464": {
   "q": "Which Companion suggested digging the trench around Madinah?",
@@ -4640,14 +4640,14 @@
   "e": "Salman al-Farisi suggested digging the trench during the Battle of the Confederates."
  },
  "465": {
-  "q": "Which Companion advised Abu Bakr to fight those who refused to pay Zakah?",
+  "q": "Which Companion at first questioned Abu Bakr's decision to fight those who refused to pay Zakah, then said, \"I knew it was the truth\"?",
   "o": [
    "Umar ibn al-Khattab",
    "Sa'd ibn Abi Waqqas",
    "Ali ibn Abi Talib",
    "Talhah ibn Ubaydullah"
   ],
-  "e": "Umar discussed the matter with Abu Bakr, and then Allah opened his heart to fighting those who separated prayer from Zakah."
+  "e": "Abu Bakr said, \"By Allah, I will fight whoever separates prayer from Zakah.\" Umar ibn al-Khattab questioned him, then said Allah had opened Abu Bakr's heart to it and he knew it was the truth (al-Bukhari and Muslim)."
  },
  "466": {
   "q": "Which Companion was famous as the poet of the Messenger of Allah ﷺ?",
@@ -4670,14 +4670,14 @@
   "e": "Al-Zubayr ibn al-Awwam was the Prophet's ﷺ disciple and the father of Abdullah ibn al-Zubayr."
  },
  "468": {
-  "q": "Who proposed establishing the public treasury and organising the government registers (diwans) during Umar's caliphate?",
+  "q": "During which caliph's rule were the registers (diwans) set up to organise payments to the Muslims?",
   "o": [
-   "Al-Hurmuzan and experienced men of the state",
-   "Mus'ab ibn Umayr",
-   "Abu Hurayrah alone",
-   "Bilal alone"
+   "Abu Bakr as-Siddiq",
+   "Umar ibn al-Khattab",
+   "Uthman ibn Affan",
+   "Ali ibn Abi Talib"
   ],
-  "e": "The diwans were established during Umar's caliphate after the state expanded, on the advice of experienced people."
+  "e": "Umar ibn al-Khattab was the first to set up the diwans in Islam, after the conquests spread and wealth grew."
  },
  "469": {
   "q": "Which Companion carried the Muslims' banner at Mu'tah after the three commanders were martyred?",
@@ -4690,14 +4690,14 @@
   "e": "Khalid ibn al-Walid took up the banner at Mu'tah and organised the army's withdrawal."
  },
  "470": {
-  "q": "Which Companion carried Abu Bakr's letter to Khalid ibn al-Walid removing him from the command in Syria?",
+  "q": "Whom did Umar ibn al-Khattab put in command of the armies in Syria after removing Khalid ibn al-Walid?",
   "o": [
    "Yazid ibn Abi Sufyan",
    "Umar ibn al-Khattab",
    "Mu'adh ibn Jabal",
    "Abu Ubaydah ibn al-Jarrah"
   ],
-  "e": "Abu Ubaydah took over command of the armies in Syria after the command was transferred to him by Abu Bakr's order."
+  "e": "When Umar became caliph, he removed Khalid ibn al-Walid from command of the armies in Syria and appointed Abu Ubaydah ibn al-Jarrah, and Khalid kept fighting under his command."
  },
  "471": {
   "q": "Which Companion was called \"the Interpreter of the Quran\" for his knowledge of its explanation?",
@@ -4750,14 +4750,14 @@
   "e": "Uthman ibn Affan married Ruqayyah and then Umm Kulthum, the daughters of the Prophet ﷺ, so he was called Dhu al-Nurayn."
  },
  "476": {
-  "q": "Which Companion emigrated to Abyssinia (al-Habashah) and then emigrated to Madinah?",
+  "q": "Which Companion migrated to Abyssinia with his wife Ruqayyah, the Prophet's ﷺ daughter, and later migrated to Madinah?",
   "o": [
    "Abu Musa al-Ash'ari",
    "Sa'd ibn Mu'adh",
    "Salman al-Farisi",
    "Uthman ibn Affan"
   ],
-  "e": "Uthman ibn Affan was among those who emigrated to Abyssinia and then to Madinah."
+  "e": "Uthman ibn Affan migrated to Abyssinia with his wife Ruqayyah, the daughter of the Messenger of Allah ﷺ, and later migrated to Madinah."
  },
  "477": {
   "q": "Which Companion was given the title \"the Scholar of the Ummah\" (Hibr al-Ummah)?",

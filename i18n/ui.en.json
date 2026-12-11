@@ -308,5 +308,10 @@
  "حفظ التعديل": "Save changes",
  "تم حفظ التعديل": "Changes saved",
  "تعذر حفظ التعديل، حاول مرة أخرى.": "Couldn't save the changes. Please try again.",
- "تطبيق عربي لأسئلة المعرفة الإسلامية بطريقة مباشرة وواضحة.": "An Islamic knowledge quiz app with straight questions and clear answers."
+ "تطبيق عربي لأسئلة المعرفة الإسلامية بطريقة مباشرة وواضحة.": "An Islamic knowledge quiz app with straight questions and clear answers.",
+ "التنبيه يستخدم جدولة Android أصلية وصوتًا عربيًا مرفقًا، لذلك يستمر بعد إغلاق التطبيق. قد يمنع بعض الهواتف التنبيهات بسبب وضع توفير البطارية.": "The reminder uses Android's own scheduling with a built-in Arabic audio clip, so it keeps working after you close the app. Some phones may block reminders in battery saver mode.",
+ "١) افتح إعدادات الهاتف ← البطارية ← تشغيل التطبيقات (App launch) ← «ربح البيع»، ثم اختر الإدارة اليدوية وفعّل الخيارات الثلاثة: التشغيل التلقائي، والتشغيل الثانوي، والتشغيل في الخلفية.": "1) Open your phone's Settings → Battery → App launch → \"Ribh Al-Bay'\", choose Manage manually and turn on all three options: Auto-launch, Secondary launch and Run in background.",
+ "٢) في هواتف سامسونج وشاومي وأوبو وغيرها: اسمح للتطبيق بالعمل في الخلفية، واختر «بدون قيود» من إعدادات بطارية التطبيق.": "2) On Samsung, Xiaomi, Oppo and other phones: allow the app to run in the background and choose \"Unrestricted\" in the app's battery settings.",
+ "٣) ثبّت التطبيق في قائمة التطبيقات الأخيرة (قفل) حتى لا يغلقه النظام.": "3) Lock the app in your recent apps list so the system doesn't close it.",
+ "٤) على أندرويد 11 وما قبله يظهر رمز منبّه صغير في الشريط العلوي، وهذا طبيعي: التذكير يعمل بنظام المنبّه الدقيق ليصل في موعده حتى والشاشة مقفولة.": "4) On Android 11 and earlier, a small alarm icon shows in the status bar. That's normal: the reminder uses exact alarms so it arrives on time even when the screen is locked."
 }
