@@ -45,6 +45,21 @@ async function run(lang) {
   const shot = async (name) => {
     await page.screenshot({ path: `${OUT}/${lang}-${name}.png` });
     if (lang === 'en') await arabicLeft(page, name);
+    // layout check: anything wider than the screen or cut off at the sides
+    const lay = await page.evaluate(() => {
+      const W = document.documentElement.clientWidth;
+      const bad = [];
+      for (const el of document.body.querySelectorAll('*')) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+        if (r.left < -2 || r.right > W + 2) {
+          if (el.closest('[class*="overflow-x"],[class*="carousel"],[class*="snap"]')) continue;
+          bad.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)} [${Math.round(r.left)}..${Math.round(r.right)}] "${(el.textContent || '').trim().slice(0, 30)}"`);
+        }
+      }
+      return { dir: document.documentElement.dir, scroll: document.documentElement.scrollWidth - W, bad: bad.slice(0, 5) };
+    });
+    console.log(`${lang}-${name}: dir=${lay.dir} extraWidth=${lay.scroll}${lay.bad.length ? '\n    off-screen: ' + lay.bad.join('\n    off-screen: ') : ''}`);
   };
   // first launch: language picker
   await page.goto(BASE);
@@ -53,7 +68,7 @@ async function run(lang) {
   await page.locator(`.ribh-picker button[data-l=${lang}]`).click();
   await page.waitForTimeout(1500);
   await shot('01-home');
-  await page.mouse.wheel(0, 900); await page.waitForTimeout(300);
+  await page.evaluate(y => window.scrollBy(0, y), 900); await page.waitForTimeout(300);
   await shot('02-home-setup');
   await clickText(page, lang === 'en' ? /Start the quiz/ : /ابدأ المسابقة/);
   await page.waitForTimeout(800);
@@ -73,7 +88,7 @@ async function run(lang) {
   await page.locator('button[aria-label="Open settings"], button[aria-label="فتح الإعدادات"]').first().click().catch(() => {});
   await page.waitForTimeout(600);
   await shot('07-settings');
-  await page.mouse.wheel(0, 1200); await page.waitForTimeout(300);
+  await page.evaluate(y => window.scrollBy(0, y), 1200); await page.waitForTimeout(300);
   await shot('08-settings-language');
   await page.goto(BASE); await page.waitForTimeout(1200);
   await page.locator('button[aria-label="Open dhikr reminder"], button[aria-label="فتح تذكير الأذكار"]').first().click().catch(() => {});
