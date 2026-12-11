@@ -1,0 +1,28 @@
+name: English preview
+
+# Builds nothing and signs nothing: it opens the web app in an iPhone-sized
+# browser, takes screenshots in Arabic and English, and checks that no Arabic
+# text is left on screen in English mode. Screenshots are in the run's artifacts.
+on:
+  push:
+    paths: ["www/**", "i18n/**", "tools/screenshots.mjs", ".github/workflows/english-preview.yml"]
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1.49.1 http-server@14
+      - run: npx playwright install --with-deps webkit
+      - run: node i18n/build-en-data.mjs && git diff --exit-code www/i18n/en-data.js
+      - run: npx http-server www -p 8080 -s &
+      - run: sleep 2 && node tools/screenshots.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/

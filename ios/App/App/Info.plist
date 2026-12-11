@@ -6,6 +6,11 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ar</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>en</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>ربح البيع</string>
 	<key>CFBundleExecutable</key>
@@ -27,9 +32,9 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>يستخدم التطبيق الميكروفون لتتمكن من قول الذكر بصوتك والتعرف عليه.</string>
+	<string>يستخدم التطبيق الميكروفون لتتمكن من قول الذكر بصوتك والتعرف عليه. The app uses the microphone so you can say the dhikr aloud and have it counted.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>يستخدم التطبيق التعرف على الكلام لمعرفة الذكر الذي تقوله بصوتك.</string>
+	<string>يستخدم التطبيق التعرف على الكلام لمعرفة الذكر الذي تقوله بصوتك. The app uses speech recognition to recognise the dhikr you say.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

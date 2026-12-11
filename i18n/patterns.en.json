@@ -1,0 +1,14 @@
+[
+["^تحدّاك في مسابقة دينية: (.+?) سؤالاً في موضوع (.+?) ضمن فئة (.+?) بمستوى (.+?)\\. افتح الرابط وابدأ الجولة!$","I challenge you to an Islamic quiz: $1 questions on $2, category $3, $4 level. Open the link and start the round!"],
+["^انتبه: (.+?) ثوانٍ$","Hurry: $1 sec"],
+["^(.+?) ثوانٍ$","$1 sec"],
+["^الإجابة الصحيحة: (.*)$","Correct answer: $1"],
+["^خريطة توضيحية للموقع (.*)$","Illustrative map of $1"],
+["^أنهيت تحدي ربح البيع بنتيجة (.+?) من (.+?) \\((.+?)%\\) وحصلت على (.+?) نقطة\\.$","I finished the Ribh Al-Bay' challenge with $1 out of $2 ($3%) and earned $4 points."],
+["^عرض السؤال (.*)$","Show question $1"],
+["^(.+?) بلاغاً معروضاً$","$1 reports shown"],
+["^(.+?) من (.+?) بلاغ$","$1 of $2 reports"],
+["^السؤال (.+?) من (.+?)$","Question $1 of $2"],
+["^الجولة (.+)$","Round $1"],
+["^الخيار (.+)$","Option $1"]
+]
