@@ -34,7 +34,7 @@ What's inside:
 Play a quick round every day and turn your spare minutes into reward.
 
 **What's new (500 max):**
-The app is now available in English. Choose English or Arabic when you open the app, or switch any time from Settings.
+The app is now available in English. Choose English or Arabic when you open the app, or switch any time from Settings. This update also corrects and improves 25 questions.
 
 ## App Store Connect (App Information → Localizations → add English (U.S.))
 
