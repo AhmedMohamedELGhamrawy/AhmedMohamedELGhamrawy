@@ -109,9 +109,9 @@
   const stopAt = (pts, goal) => Math.min(LEGS, Math.floor((pts / goal) * LEGS + 1e-9));
   const stopPts = (i, goal) => Math.ceil((i * goal) / LEGS);
   const pointsText = (n) => n === 1 ? 'نقطة واحدة' : n === 2 ? 'نقطتان' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'نقاط' : 'نقطة'}`;
-  const TOP = 34, SIDE = [1, 0, 1, 1, 0, 1, 1, 0]; // اسم المحطة يمين الطريق أو يساره
+  const TOP = 48, SIDE = [1, 0, 1, 1, 0, 1, 1, 0]; // اسم المحطة يمين الطريق أو يساره
   const ROAD = 'M258 358C190 368 104 350 112 309S246 285 256 244 122 219 112 177 236 154 246 117 196 77 128 68';
-  const MAP = `<svg viewBox="0 ${-TOP} 360 ${394 + TOP}" aria-hidden="true"><path fill="#f8dcae" d="M0-40H360V400H0Z"/><path fill="#2c7a7f" d="M0-40H26V1H0Z"/><g transform="scale(1 .86)"><path fill="#f2ca8c" d="M360 40C300 70 330 130 290 170S330 260 300 310 340 400 360 410ZM60 460C110 430 200 452 250 460Z"/><path fill="#2c7a7f" d="M0 0H26C44 40 20 76 34 120S14 190 34 236 22 306 44 350 38 420 60 460H0Z"/><path fill="none" stroke="#ffffff55" stroke-width="3" stroke-linecap="round" d="M6 96q6-5 12 0M4 214q6-5 12 0M10 330q6-5 12 0M16 424q6-5 12 0"/>
+  const MAP = `<svg viewBox="0 ${-TOP} 360 ${394 + TOP}" aria-hidden="true"><path fill="#f8dcae" d="M0-50H360V400H0Z"/><path fill="#2c7a7f" d="M0-50H26V1H0Z"/><g transform="scale(1 .86)"><path fill="#f2ca8c" d="M360 40C300 70 330 130 290 170S330 260 300 310 340 400 360 410ZM60 460C110 430 200 452 250 460Z"/><path fill="#2c7a7f" d="M0 0H26C44 40 20 76 34 120S14 190 34 236 22 306 44 350 38 420 60 460H0Z"/><path fill="none" stroke="#ffffff55" stroke-width="3" stroke-linecap="round" d="M6 96q6-5 12 0M4 214q6-5 12 0M10 330q6-5 12 0M16 424q6-5 12 0"/>
   <g fill="#d99a5c"><path d="M286 236l24-36 26 36ZM150 312l18-26 20 26ZM300 372l20-30 22 30ZM166 152l16-24 18 24Z"/></g><g fill="#c27f45"><path d="M310 200l26 36h-20ZM168 286l20 26h-15ZM320 342l22 30h-17ZM182 128l18 24h-13Z"/></g></g>
   <path id="road0" d="${ROAD}" fill="none" stroke="#a9683f" stroke-width="13" stroke-linecap="round"/><path d="${ROAD}" fill="none" stroke="#fff6e6" stroke-width="8" stroke-linecap="round"/><path id="road" d="${ROAD}" fill="none" stroke="#8e2140" stroke-width="8" stroke-linecap="round"/>
   <g transform="translate(-32 256)"><path fill="#1d1a1f" d="M334 104V66h40v38Z"/><path fill="#d9a72e" d="M334 74h40v5h-40ZM347 104V87h9v17Z"/></g>
