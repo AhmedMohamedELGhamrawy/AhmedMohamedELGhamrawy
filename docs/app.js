@@ -212,7 +212,7 @@
     window.scrollTo(0, 0);
     if (z.s === 1) return word(z);
     const items = z.items, pick = [];
-    app.innerHTML = header(z.s, `<p>${esc(z.title)}: اضغط من الأقدم إلى الأحدث</p>${CLOCK}`, z.lv) + `<div class="pad stack" id="b"></div>`;
+    app.innerHTML = header(z.s, `<p><b>${esc(z.title)}</b><br>دوس على الأحداث من الأقدم للأحدث</p>${CLOCK}`, z.lv) + `<div class="pad stack" id="b"></div>`;
     const paint = () => {
       $('#b').innerHTML = `<ul class="list">${items.map((t, i) => { const k = pick.indexOf(i); return `<li><button class="ev ${k >= 0 ? 'on' : ''}" data-i="${i}"><span>${k >= 0 ? ar(k + 1) : ''}</span>${esc(t)}</button></li>`; }).join('')}</ul>`
         + `<div class="row"><button class="btn alt" id="clr" ${pick.length ? '' : 'disabled'}>امسح</button><button class="btn" id="ok" ${pick.length === items.length ? '' : 'disabled'}>تأكيد</button></div><p class="small">اضغط على ما اخترته لتزيله.</p>`;
