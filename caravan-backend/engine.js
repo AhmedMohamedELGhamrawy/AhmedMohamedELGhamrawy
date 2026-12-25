@@ -1,7 +1,7 @@
 // محرك سباق القافلة: دالة واحدة بلا مكتبات، تعمل داخل عقدة Code في n8n وفي الاختبار المحلي.
 // rows: صفوف المجموعة {k, grp, kind, v}. ترجع {res, writes}.
 function engine(req, rows, now, CONTENT, START_DAY) {
-  const LIMIT = 60, GRACE = 4, MAX_PLAYERS = 40, TRIES = 3, HINT_COST = 20;
+  const LIMIT = 60, GRACE = 4, MAX_PLAYERS = 40, TRIES = 3, HINT_COST = 20, FREE = 2; // تلميحان ظاهران من البداية
   const writes = [];
   const out = (res) => ({ res, writes });
   const fail = (error) => out({ ok: false, error });
@@ -114,7 +114,7 @@ function engine(req, rows, now, CONTENT, START_DAY) {
         days: set.size, best: my.reduce((a, d) => Math.max(a, total(d)), 0), hist,
       };
     });
-    return { t: group.v.t, g: grp, day: today, wd: tn - weekStart + 1, left: hi, players: list };
+    return { t: group.v.t, g: grp, day: today, lv: CONTENT[idx(today)].l || 2, wd: tn - weekStart + 1, left: hi, players: list };
   };
   if (req.a === 'state') return out({ ok: true, state: state() });
   // الصور في صفوف منفصلة، وتُطلب مرة واحدة فقط عند تغيّرها
@@ -148,11 +148,11 @@ function engine(req, rows, now, CONTENT, START_DAY) {
   };
   const order = mix(C.e.i, 'e');
   const puzzle = () => {
-    const s = P.s, base = { s, day, left: Math.max(0, LIMIT - (now - P.t[s]) / 1000), limit: LIMIT };
+    const s = P.s, base = { s, day, lv: C.l || 2, left: Math.max(0, LIMIT - (now - P.t[s]) / 1000), limit: LIMIT };
     if (s === 0) return { ...base, title: C.e.t, items: order.map((i) => C.e.i[i]) };
-    return { ...base, cat: C.w.c, len: C.w.a.split(' ').map((x) => x.length), hints: hintList(), more: P.h < 3, tries: TRIES - P.g };
+    return { ...base, cat: C.w.c, len: C.w.a.split(' ').map((x) => x.length), hints: hintList(), more: P.h + FREE < 4, tries: TRIES - P.g };
   };
-  const hintList = () => { const l = C.w.h.slice(0, Math.min(P.h + 1, 3)); if (P.h >= 3) l.push('أول حرف: ' + C.w.a[0]); return l; };
+  const hintList = () => { const l = C.w.h.slice(0, Math.min(P.h + FREE, 3)); if (P.h + FREE > 3) l.push('أول حرف: ' + C.w.a[0]); return l; };
   const reveal = (s) => {
     const r = { s, pts: P.sc[s], ok: !!P.ok[s] };
     if (s === 0) return { ...r, ans: C.e.i, mine: P.m[0], title: C.e.t, fact: C.e.f, src: C.e.src };
@@ -170,7 +170,7 @@ function engine(req, rows, now, CONTENT, START_DAY) {
   const s = Number(req.s);
   if (req.a === 'hint') {
     if (P.done || s !== 1 || P.s !== 1 || !P.t[1]) return fail('stage');
-    if (P.h < 3 && Number(req.h) === P.h) { P.h++; save(); }
+    if (P.h + FREE < 4 && Number(req.h) === P.h + FREE - 1) { P.h++; save(); }
     return out({ ok: true, puzzle: puzzle() });
   }
   if (req.a === 'answer') {

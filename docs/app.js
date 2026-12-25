@@ -11,6 +11,7 @@
     locked: 'محاولات كثيرة خاطئة. جرّب بعد ربع ساعة.', auth: 'سجّل الدخول من جديد.', net: 'تعذّر الاتصال. تأكد من الإنترنت وحاول ثانيةً.',
   };
   const GAMES = ['رتّب الأحداث', 'خمّن الكلمة'];
+  const LEVELS = ['', 'خفيف', 'متوسط', 'أقوى'], badge = (l) => LEVELS[l] ? `<span class="lv">${LEVELS[l]}</span>` : '';
   const MAX = 350; // أعلى نقط في اليوم: لعبتان × ١٥٠ + بونص ٥٠
   const store = { get() { try { return JSON.parse(localStorage.getItem('caravan')); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('caravan', JSON.stringify(v)) : localStorage.removeItem('caravan'); } catch { /* التصفح الخاص */ } } };
   let me = store.get(), state = null, stateAt = 0, tab = 'd', view = '', timer = 0, busy = false, playing = null;
@@ -102,23 +103,64 @@
   const sorted = () => state.players.map((p) => ({ ...p })).sort((a, b) => b[tab] - a[tab] || a.n.localeCompare(b.n, 'ar'));
   const clockText = () => { const s = Math.max(0, Math.round(state.left - (Date.now() - stateAt) / 1000)); return `${ar(Math.floor(s / 3600))} س ${ar(Math.floor(s / 60) % 60)} د`; };
   const daysText = (n) => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوماً'}`;
+  // الخريطة: محطات من طريق الهجرة، والمسافات رمزية بحسب النقط
+  const STOPS = ['مكة', 'غار ثور', 'عسفان', 'قديد', 'العرج', 'بطن ريم', 'قباء', 'المدينة'], LEGS = STOPS.length - 1, DAY_GOAL = 280;
+  const goalOf = (k) => k === 'd' ? DAY_GOAL : k === 'w' ? 1700 : 7000 * Math.max(1, Math.ceil(Math.max(...state.players.map((p) => p.a)) / 7000));
+  const stopAt = (pts, goal) => Math.min(LEGS, Math.floor((pts / goal) * LEGS + 1e-9));
+  const stopPts = (i, goal) => Math.ceil((i * goal) / LEGS);
+  const pointsText = (n) => n === 1 ? 'نقطة واحدة' : n === 2 ? 'نقطتان' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'نقاط' : 'نقطة'}`;
+  const TOP = 34, SIDE = [1, 0, 1, 1, 0, 1, 1, 0]; // اسم المحطة يمين الطريق أو يساره
+  const ROAD = 'M258 358C190 368 104 350 112 309S246 285 256 244 122 219 112 177 236 154 246 117 196 77 128 68';
+  const MAP = `<svg viewBox="0 ${-TOP} 360 ${394 + TOP}" aria-hidden="true"><path fill="#f8dcae" d="M0-40H360V400H0Z"/><path fill="#2c7a7f" d="M0-40H26V1H0Z"/><g transform="scale(1 .86)"><path fill="#f2ca8c" d="M360 40C300 70 330 130 290 170S330 260 300 310 340 400 360 410ZM60 460C110 430 200 452 250 460Z"/><path fill="#2c7a7f" d="M0 0H26C44 40 20 76 34 120S14 190 34 236 22 306 44 350 38 420 60 460H0Z"/><path fill="none" stroke="#ffffff55" stroke-width="3" stroke-linecap="round" d="M6 96q6-5 12 0M4 214q6-5 12 0M10 330q6-5 12 0M16 424q6-5 12 0"/>
+  <g fill="#d99a5c"><path d="M286 236l24-36 26 36ZM150 312l18-26 20 26ZM300 372l20-30 22 30ZM166 152l16-24 18 24Z"/></g><g fill="#c27f45"><path d="M310 200l26 36h-20ZM168 286l20 26h-15ZM320 342l22 30h-17ZM182 128l18 24h-13Z"/></g></g>
+  <path id="road0" d="${ROAD}" fill="none" stroke="#a9683f" stroke-width="13" stroke-linecap="round"/><path d="${ROAD}" fill="none" stroke="#fff6e6" stroke-width="8" stroke-linecap="round"/><path id="road" d="${ROAD}" fill="none" stroke="#8e2140" stroke-width="8" stroke-linecap="round"/>
+  <g transform="translate(-32 256)"><path fill="#1d1a1f" d="M334 104V66h40v38Z"/><path fill="#d9a72e" d="M334 74h40v5h-40ZM347 104V87h9v17Z"/></g>
+  <g transform="translate(62 -40)"><path fill="#fff6e6" d="M26 104V72h58v32ZM12 104V50l5-12 5 12v54Z"/><path fill="#1f7a4d" d="M40 72c0-15 6-20 15-25 9 5 15 10 15 25ZM12 50l5-12 5 12Z"/><path fill="#d9a366" d="M34 104V90q6-9 12 0v14ZM49 104V90q6-9 12 0v14ZM64 104V90q6-9 12 0v14Z"/></g><g id="stops"></g></svg>`;
+  const seen = {}; let walk = 0;
+  function drawMap(goal, L) {
+    const box = $('.map'), road = $('#road', box), len = road.getTotalLength(), k = box.clientWidth / 360, at = (f) => road.getPointAtLength(len * f);
+    const mine = L.find((p) => p.id === me.id), reached = stopAt(mine[tab], goal);
+    $('#stops', box).innerHTML = STOPS.map((t, i) => { const q = at(i / LEGS), right = SIDE[i], end = i === LEGS, x = end ? q.x - 18 : q.x + (right ? 15 : -15); return `<circle cx="${q.x}" cy="${q.y}" r="8" fill="${i <= reached ? '#ffd36e' : '#fff6e6'}" stroke="#3a1620" stroke-width="3"/><text x="${x}" y="${q.y + (i ? 6 : 25)}" text-anchor="${right ? 'start' : 'end'}">${t}</text>`; }).join('');
+    // من في المكان نفسه يقفون متجاورين، وأنا أولهم
+    const put = [], pins = [], more = {};
+    [mine, ...L.filter((p) => p !== mine)].forEach((p) => {
+      const f = Math.min(1, p[tab] / goal), q = at(f), dir = q.x > 180 ? -1 : 1;
+      const slot = [0, 1, 2, 3].find((n) => put.every((o) => Math.hypot(o.x - (q.x * k + dir * n * 32), o.y - q.y * k) > 30));
+      if (slot === undefined) { const o = put.reduce((a, b) => Math.hypot(a.x - q.x * k, a.y - q.y * k) < Math.hypot(b.x - q.x * k, b.y - q.y * k) ? a : b); more[o.id] = (more[o.id] || 0) + 1; return; }
+      const dx = dir * slot * 32; put.push({ id: p.id, x: q.x * k + dx, y: q.y * k }); pins.push({ p, f, dx, from: seen[tab + p.id] ?? 0 });
+    });
+    const el = document.createElement('div'); el.className = 'pins';
+    el.innerHTML = pins.map(({ p }) => `<button class="pin ${p.id === me.id ? 'me' : ''} ${p.st === 1 ? 'go' : ''}" data-id="${esc(p.id)}" style="--c:${COLORS[p.c % 12]}" aria-label="${esc(p.n)}، ${ar(p[tab])}">${p.id === me.id ? '<em>أنت</em>' : ''}${face(p)}${p.id === me.id ? rider(COLORS[p.c % 12]) : ''}${more[p.id] ? `<i>+${ar(more[p.id])}</i>` : ''}</button>`).join('');
+    box.append(el); const nodes = $$('.pin', el);
+    const place = (t) => pins.forEach((n, i) => { const f = n.from + (n.f - n.from) * t, q = at(f); nodes[i].style.transform = `translate(${q.x * k + n.dx}px,${(q.y + TOP) * k}px) translate(-50%,-100%)`; if (!i) { road.style.strokeDasharray = `${len * f} ${len * 2}`; road.style.opacity = f ? 1 : 0; } });
+    pins.forEach((n) => { seen[tab + n.p.id] = n.f; }); cancelAnimationFrame(walk);
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches || pins.every((n) => n.from === n.f)) return place(1);
+    const t0 = performance.now(), step = (now) => { const t = Math.max(0, Math.min(1, (now - t0) / 1400)); place(1 - (1 - t) ** 3); if (t < 1 && box.isConnected) walk = requestAnimationFrame(step); }; place(0); walk = requestAnimationFrame(step);
+  }
+  function whereAmI(goal, L) {
+    const mine = L.find((p) => p.id === me.id), pts = mine[tab], i = stopAt(pts, goal), out = [], over = tab === 'd' && mine.st === 2;
+    const head = i === LEGS ? 'وصلت إلى المدينة' : !pts ? 'أنت في مكة، أول الطريق' : pts === stopPts(i, goal) ? `أنت عند ${STOPS[i]}` : `أنت بين ${STOPS[i]} و${STOPS[i + 1]}`;
+    if (i < LEGS && !over) out.push(`المحطة التالية ${STOPS[i + 1]}، باقي ${pointsText(stopPts(i + 1, goal) - pts)}.`);
+    const ahead = L.filter((p) => p[tab] > pts).pop();
+    if (ahead) out.push(`أمامك ${esc(ahead.n)} بفارق ${pointsText(ahead[tab] - pts)}.`); else if (pts && L.length > 1) out.push(L.some((p) => p !== mine && p[tab] === pts) ? 'أنت في الصدارة مع غيرك.' : 'أنت في صدارة القافلة.');
+    return `<h2>${head}</h2>${out.length ? `<p>${out.join(' ')}</p>` : ''}`;
+  }
   function race() {
     if (!state) { app.innerHTML = `<header class="scene"><h1>سباق القافلة</h1>${LAND}</header><p class="pad">جارٍ تحميل القافلة…</p>`; load(); return; }
-    const top = Math.max(1, ...state.players.map((p) => p[tab])), full = tab === 'd' ? MAX : tab === 'w' ? MAX * state.wd : top / 0.92;
-    const mine = state.players.find((p) => p.id === me.id);
-    const old = {}; $$('.lane').forEach((l) => { old[l.dataset.id] = $('.track', l).style.getPropertyValue('--p'); });
-    const L = sorted();
-    app.innerHTML = `<header class="scene"><div class="top"><div><h1>${esc(state.t)}</h1><p>${mine.st === 2 ? 'وصل ركبك لهذا اليوم. تابع أصحابك.' : 'ركبك ينتظر تحدي اليوم.'}</p></div><div class="left">السباق القادم بعد<b id="left">${clockText()}</b></div></div>${LAND}</header>
+    const mine = state.players.find((p) => p.id === me.id), L = sorted(), goal = goalOf(tab);
+    app.innerHTML = `<header class="scene race"><div class="top"><div><h1>${esc(state.t)}</h1></div><div class="left">السباق القادم بعد<b id="left">${clockText()}</b></div></div></header>
     <div class="tabs" role="group" aria-label="مدة الترتيب">${[['d', 'اليوم'], ['w', 'الأسبوع'], ['a', 'العام']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
-    <div class="goal"><span>مكة</span><span>المدينة</span></div>
-    <section>${L.map((p) => { const rank = 1 + L.filter((x) => x[tab] > p[tab]).length, pos = Math.min(1, p[tab] / full).toFixed(3);
-      return `<button class="lane ${p.id === me.id ? 'me' : ''} ${p.st === 1 ? 'go' : ''}" data-id="${esc(p.id)}"><span class="who"><span class="rank">${ar(rank)}</span>${face(p)}<b>${esc(p.n)}</b><span class="tag">${tab === 'd' ? ['لم يبدأ', 'يلعب الآن', ''][p.st] : ''}${p.s > 1 && (tab !== 'd' || p.st === 2) ? `${daysText(p.s)} متتالية` : ''}</span><span class="pts">${ar(p[tab])}</span></span><span class="track" style="display:block;--p:${old[p.id] ?? 0}" data-p="${pos}">${rider(COLORS[p.c % 12])}</span></button>`; }).join('')}</section>
-    <div class="pad stack">${mine.st < 2 ? `<button class="btn" id="go">${mine.st ? 'أكمل تحدي اليوم' : 'ابدأ تحدي اليوم'}</button>` : ''}<button class="btn alt" id="inv">ادعُ أصحابك إلى القافلة</button></div>`;
-    requestAnimationFrame(() => requestAnimationFrame(() => $$('.track').forEach((t) => t.style.setProperty('--p', t.dataset.p))));
+    <div class="where">${whereAmI(goal, L)}${mine.st < 2 ? `<button class="btn" id="go">${mine.st ? 'أكمل تحدي اليوم' : 'ابدأ تحدي اليوم'}</button>` : ''}</div>
+    <div class="map">${MAP}</div><p class="small key">${tab === 'd' ? 'تصل المدينة اليوم' : tab === 'w' ? 'تصل المدينة هذا الأسبوع' : 'تصل المدينة'} عند ${pointsText(goal)}. المحطات من طريق الهجرة، والرسم تقريبي.</p>
+    <section>${L.map((p) => { const rank = 1 + L.filter((x) => x[tab] > p[tab]).length, tag = tab === 'd' && p.st < 2 ? ['لم يبدأ', 'يلعب الآن'][p.st] : [STOPS[stopAt(p[tab], goal)], p.s > 1 ? `${daysText(p.s)} متتالية` : ''].filter(Boolean).join('، ');
+      return `<button class="lane ${p.id === me.id ? 'me' : ''}" data-id="${esc(p.id)}"><span class="rank">${ar(rank)}</span>${face(p)}<span class="who"><b>${esc(p.n)}</b><span class="tag">${tag}</span></span><span class="pts">${ar(p[tab])}</span></button>`; }).join('')}</section>
+    <div class="pad"><button class="btn alt" id="inv">ادعُ أصحابك إلى القافلة</button></div>`;
+    drawMap(goal, L);
     $$('[data-t]').forEach((b) => { b.onclick = () => { tab = b.dataset.t; race(); }; });
-    $$('.lane').forEach((b) => { b.onclick = () => go(b.dataset.id === me.id ? 'me' : 'p-' + b.dataset.id); });
+    $$('.lane,.pin').forEach((b) => { b.onclick = () => go(b.dataset.id === me.id ? 'me' : 'p-' + b.dataset.id); });
     if ($('#go')) $('#go').onclick = () => go('play'); $('#inv').onclick = invite;
   }
+  let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; if (view === 'race' && state && me) race(); } });
   async function load() {
     const r = await api('state'); if (view !== 'race' && !view.startsWith('p-') && view !== 'me') return;
     if (r.ok) { if (!r.state.players.find((p) => p.id === me.id)?.ph) return go('photo'); loadPhotos(); if (JSON.stringify([r.state.players, r.state.day]) !== load.last || !$('.lane,.stats')) { load.last = JSON.stringify([r.state.players, r.state.day]); draw(); } }
@@ -136,11 +178,11 @@
   }, 1000);
 
   // ---------- التحدي ----------
-  const header = (s, extra = '') => `<header class="head"><div class="steps">${[0, 1].map((i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div><h2>${GAMES[s]}</h2>${extra}</header>`;
+  const header = (s, extra = '', lv = 0) => `<header class="head"><div class="steps">${[0, 1].map((i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div><h2>${GAMES[s]}${badge(lv)}</h2>${extra}</header>`;
   function playIntro() {
     const mine = state?.players.find((p) => p.id === me.id);
     if (mine?.st === 2 || playing) return next();
-    app.innerHTML = `<header class="scene"><h1>تحدي اليوم</h1><p>لعبتان، دقيقة لكل لعبة، ومحاولة واحدة محسوبة.</p>${LAND}</header><div class="pad stack"><div class="sum"><div><span>رتّب الأحداث: من الأقدم إلى الأحدث</span></div><div><span>خمّن الكلمة: سورة أو نبي أو غزوة</span></div></div><p>لكل لعبة ١٠٠ نقطة، وحتى ٥٠ للسرعة إذا أجبت صحيحاً. الأيام المتتالية تضيف حتى ٥٠.</p><button class="btn">${mine?.st ? 'أكمل التحدي' : 'ابدأ الآن'}</button><p class="small">يبدأ الوقت فور ضغط الزر، ولا يتوقف إذا خرجت.</p></div>`;
+    app.innerHTML = `<header class="scene"><h1>تحدي اليوم${badge(state?.lv)}</h1><p>لعبتان، دقيقة لكل لعبة، ومحاولة واحدة محسوبة.</p>${LAND}</header><div class="pad stack"><div class="sum"><div><span>رتّب الأحداث: من الأقدم إلى الأحدث</span></div><div><span>خمّن الكلمة: سورة أو نبي أو غزوة</span></div></div><p>يبدأ الأسبوع خفيفاً ثم يزيد يوماً بعد يوم. لكل لعبة ١٠٠ نقطة، وحتى ٥٠ للسرعة إذا أجبت صحيحاً. الأيام المتتالية تضيف حتى ٥٠.</p><button class="btn">${mine?.st ? 'أكمل التحدي' : 'ابدأ الآن'}</button><p class="small">يبدأ الوقت فور ضغط الزر، ولا يتوقف إذا خرجت.</p></div>`;
     $('.btn').onclick = (e) => once(e.currentTarget, next);
   }
   async function next() {
@@ -170,7 +212,7 @@
     window.scrollTo(0, 0);
     if (z.s === 1) return word(z);
     const items = z.items, pick = [];
-    app.innerHTML = header(z.s, `<p>${esc(z.title)}: اضغط من الأقدم إلى الأحدث</p>${CLOCK}`) + `<div class="pad stack" id="b"></div>`;
+    app.innerHTML = header(z.s, `<p>${esc(z.title)}: اضغط من الأقدم إلى الأحدث</p>${CLOCK}`, z.lv) + `<div class="pad stack" id="b"></div>`;
     const paint = () => {
       $('#b').innerHTML = `<ul class="list">${items.map((t, i) => { const k = pick.indexOf(i); return `<li><button class="ev ${k >= 0 ? 'on' : ''}" data-i="${i}"><span>${k >= 0 ? ar(k + 1) : ''}</span>${esc(t)}</button></li>`; }).join('')}</ul>`
         + `<div class="row"><button class="btn alt" id="clr" ${pick.length ? '' : 'disabled'}>امسح</button><button class="btn" id="ok" ${pick.length === items.length ? '' : 'disabled'}>تأكيد</button></div><p class="small">اضغط على ما اخترته لتزيله.</p>`;
@@ -182,7 +224,7 @@
   }
   function word(z) {
     const typed = $('#w')?.value || '';
-    app.innerHTML = header(1, `<p>${esc(z.cat)}، وأمامك ${['', 'محاولة أخيرة', 'محاولتان', 'ثلاث محاولات'][z.tries]}</p>${CLOCK}`) + `<form class="pad stack"><div class="boxes" aria-label="عدد الحروف">${z.len.map((n) => '<i></i>'.repeat(n)).join('<u></u>')}</div><ul class="list">${z.hints.map((h) => `<li class="hint">${esc(h)}</li>`).join('')}</ul><div><label for="w">الكلمة</label><input id="w" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="24"></div><div class="row"><button type="button" class="btn alt" id="h" ${z.more ? '' : 'disabled'}>تلميح (−٢٠)</button><button class="btn">خمّن</button></div></form>`;
+    app.innerHTML = header(1, `<p>${esc(z.cat)}، وأمامك ${['', 'محاولة أخيرة', 'محاولتان', 'ثلاث محاولات'][z.tries]}</p>${CLOCK}`, z.lv) + `<form class="pad stack"><div class="boxes" aria-label="عدد الحروف">${z.len.map((n) => '<i></i>'.repeat(n)).join('<u></u>')}</div><ul class="list">${z.hints.map((h) => `<li class="hint">${esc(h)}</li>`).join('')}</ul><div><label for="w">الكلمة</label><input id="w" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="24"></div><div class="row"><button type="button" class="btn alt" id="h" ${z.more ? '' : 'disabled'}>تلميح (−٢٠)</button><button class="btn">خمّن</button></div></form>`;
     const w = $('#w'); w.value = typed; if (z.tries < 3) w.value = '';
     const boxes = () => { const L = [...w.value.replace(/[\u064b-\u065f\s]/g, '')]; $$('.boxes i').forEach((b, i) => { b.textContent = L[i] || ''; }); }; w.oninput = boxes; boxes();
     $('#h').onclick = (e) => once(e.currentTarget, async () => { const r = await api('hint', { s: 1, h: z.hints.length - 1, day: z.day }); if (view !== 'play') return; r.ok ? word(r.puzzle) : r.error === 'net' ? toast(ERR.net) : next(); });
@@ -199,7 +241,7 @@
   function summary(r) {
     window.scrollTo(0, 0);
     const L = state.players.slice().sort((a, b) => b.d - a.d), rank = 1 + L.filter((p) => p.d > r.total).length;
-    app.innerHTML = `<header class="scene"><h1 style="font-size:58px">${ar(r.total)} نقطة</h1><p>مركزك الآن ${ar(rank)} من ${ar(L.length)}</p>${LAND}</header><div class="pad stack"><div class="sum">${GAMES.map((g, i) => `<div><span>${g}</span><b>${ar(r.sc[i])}</b></div>`).join('')}<div><span>بونص الأيام المتتالية (${daysText(r.streak)})</span><b>${ar(r.bonus)}</b></div></div><button class="btn wa" id="wa">أرسل نتيجتي على واتساب</button><button class="btn" id="rc">شاهد السباق</button><h2>إجابات اليوم</h2>${r.reveals.map((v) => `<details><summary>${GAMES[v.s]}</summary>${answer(v)}<div style="height:10px"></div>${fact(v)}</details>`).join('')}</div>`;
+    app.innerHTML = `<header class="scene"><h1 style="font-size:58px">${ar(r.total)} نقطة</h1><p>مركزك الآن ${ar(rank)} من ${ar(L.length)}، ومحطتك ${STOPS[stopAt(r.total, DAY_GOAL)]}</p>${LAND}</header><div class="pad stack"><div class="sum">${GAMES.map((g, i) => `<div><span>${g}</span><b>${ar(r.sc[i])}</b></div>`).join('')}<div><span>بونص الأيام المتتالية (${daysText(r.streak)})</span><b>${ar(r.bonus)}</b></div></div><button class="btn wa" id="wa">أرسل نتيجتي على واتساب</button><button class="btn" id="rc">شاهد مكانك على الخريطة</button><h2>إجابات اليوم</h2>${r.reveals.map((v) => `<details><summary>${GAMES[v.s]}</summary>${answer(v)}<div style="height:10px"></div>${fact(v)}</details>`).join('')}</div>`;
     $('#rc').onclick = () => go('race');
     $('#wa').onclick = () => wa(`سباق القافلة، ${new Date(r.day + 'T12:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}\n${GAMES.map((g, i) => `${r.oks[i] ? '🟩' : r.sc[i] ? '🟨' : '🟥'} ${g}: ${ar(r.sc[i])}`).join('\n')}\nالمجموع: ${ar(r.total)} نقطة، والأيام المتتالية: ${ar(r.streak)}\nالحق القافلة:\n${link()}`);
   }

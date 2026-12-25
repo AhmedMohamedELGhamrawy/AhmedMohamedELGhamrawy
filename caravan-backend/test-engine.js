@@ -18,7 +18,7 @@ const play = (u, secs = 6) => {
   assert(!JSON.stringify(r).includes('"fact"')); now += secs * 1000;
   const v = solve(r.puzzle.items, D.e.i); r = as(u, { a: 'answer', s: 0, v }); assert(r.reveal.ok);
   assert.deepEqual(as(u, { a: 'answer', s: 0, v: [] }).sc, r.sc); // لا إعادة احتساب
-  r = as(u, { a: 'start' }); assert.equal(r.puzzle.hints.length, 1); now += secs * 1000;
+  r = as(u, { a: 'start' }); assert.equal(r.puzzle.hints.length, 2); now += secs * 1000;
   return as(u, { a: 'answer', s: 1, v: 'غزوة بنو كلمه' });
 };
 let r = play(A); assert(r.done && r.ok === true); assert.equal(r.total, 290); assert.equal(r.bonus, 0);
@@ -26,7 +26,7 @@ assert.equal(as(A, { a: 'start' }).total, 290); assert.equal(as(A, { a: 'answer'
 r = as(B, { a: 'state' }); assert.equal(r.state.players.find((p) => p.id === A.id).d, 290); assert(!/كلمة|"f"/.test(JSON.stringify(r)));
 as(B, { a: 'start' }); now += 70000; r = as(B, { a: 'answer', s: 0, v: [0, 1, 2, 3, 4] }); assert.equal(r.reveal.pts, 0); // انتهى الوقت
 assert.equal(as(B, { a: 'answer', s: 1, v: 'x' }).error, 'stage'); assert.equal(as(B, { a: 'answer', s: 2, v: 'x' }).error, 'stage');
-as(B, { a: 'start' }); as(B, { a: 'hint', s: 1, h: 0 }); r = as(B, { a: 'hint', s: 1, h: 0 }); assert.equal(r.puzzle.hints.length, 2); // ضغطة مكررة = تلميح واحد
+as(B, { a: 'start' }); as(B, { a: 'hint', s: 1, h: 1 }); r = as(B, { a: 'hint', s: 1, h: 1 }); assert.equal(r.puzzle.hints.length, 3); // ضغطة مكررة = تلميح واحد
 assert(as(B, { a: 'answer', s: 1, v: 'خطأ' }).miss); r = as(B, { a: 'answer', s: 1, v: 'بني كلمة' }); assert.equal(r.reveal.pts, 120);
 now += 864e5; r = play(A); assert.equal(r.bonus, 10); assert.equal(r.streak, 2);
 now += 864e5; r = play(A); assert.equal(r.bonus, 20);
