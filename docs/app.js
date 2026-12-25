@@ -119,7 +119,7 @@
   const seen = {}; let walk = 0;
   function drawMap(goal, L) {
     const box = $('.map'), road = $('#road', box), len = road.getTotalLength(), k = box.clientWidth / 360, at = (f) => road.getPointAtLength(len * f);
-    const mine = L.find((p) => p.id === me.id), reached = stopAt(mine[tab], goal);
+    const k0 = tab, mine = L.find((p) => p.id === me.id), reached = stopAt(mine[tab], goal);
     $('#stops', box).innerHTML = STOPS.map((t, i) => { const q = at(i / LEGS), right = SIDE[i], end = i === LEGS, x = end ? q.x - 18 : q.x + (right ? 15 : -15); return `<circle cx="${q.x}" cy="${q.y}" r="8" fill="${i <= reached ? '#ffd36e' : '#fff6e6'}" stroke="#3a1620" stroke-width="3"/><text x="${x}" y="${q.y + (i ? 6 : 25)}" text-anchor="${right ? 'start' : 'end'}">${t}</text>`; }).join('');
     // من في المكان نفسه يقفون متجاورين، وأنا أولهم
     const put = [], pins = [], more = {};
@@ -132,8 +132,8 @@
     const el = document.createElement('div'); el.className = 'pins';
     el.innerHTML = pins.map(({ p }) => `<button class="pin ${p.id === me.id ? 'me' : ''} ${p.st === 1 ? 'go' : ''}" data-id="${esc(p.id)}" style="--c:${COLORS[p.c % 12]}" aria-label="${esc(p.n)}، ${ar(p[tab])}">${p.id === me.id ? '<em>أنت</em>' : ''}${face(p)}${p.id === me.id ? rider(COLORS[p.c % 12]) : ''}${more[p.id] ? `<i>+${ar(more[p.id])}</i>` : ''}</button>`).join('');
     box.append(el); const nodes = $$('.pin', el);
-    const place = (t) => pins.forEach((n, i) => { const f = n.from + (n.f - n.from) * t, q = at(f); nodes[i].style.transform = `translate(${q.x * k + n.dx}px,${(q.y + TOP) * k}px) translate(-50%,-100%)`; if (!i) { road.style.strokeDasharray = `${len * f} ${len * 2}`; road.style.opacity = f ? 1 : 0; } });
-    pins.forEach((n) => { seen[tab + n.p.id] = n.f; }); cancelAnimationFrame(walk);
+    const place = (t) => pins.forEach((n, i) => { const f = n.from + (n.f - n.from) * t, q = at(f); seen[k0 + n.p.id] = f; nodes[i].style.transform = `translate(${q.x * k + n.dx}px,${(q.y + TOP) * k}px) translate(-50%,-100%)`; if (!i) { road.style.strokeDasharray = `${len * f} ${len * 2}`; road.style.opacity = f ? 1 : 0; } });
+    cancelAnimationFrame(walk);
     if (matchMedia('(prefers-reduced-motion:reduce)').matches || pins.every((n) => n.from === n.f)) return place(1);
     const t0 = performance.now(), step = (now) => { const t = Math.max(0, Math.min(1, (now - t0) / 1400)); place(1 - (1 - t) ** 3); if (t < 1 && box.isConnected) walk = requestAnimationFrame(step); }; place(0); walk = requestAnimationFrame(step);
   }
