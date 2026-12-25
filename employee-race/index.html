@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق الموظفين</title>
+<meta name="claude:search" content="سباق شهري بين الموظفين على خريطة مصر: كل موظف مركب شراعي في النيل من أسوان للإسكندرية. الصفحة بتقرا مهام كل يوم من Google Calendar، وتسجّل اللي اتعمل آخر اليوم، وتحسب النقط، وتطلّع الموظف المثالي أول كل شهر. فيها ترتيب ومهام اليوم وإعدادات الفريق. تشبه لوحة متصدرين أو leaderboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--sea:light-dark(#19a3b0,#0b3a46);--sea2:light-dark(#0f8794,#072a34);--land:light-dark(#f7cf7d,#5a4a2c);--land2:light-dark(#eebb5c,#4a3c22);
+--green:light-dark(#5fae57,#2f6d3c);--nile:light-dark(#1272b8,#4db4ea);
+--bg:light-dark(#ffffff,#0c1f27);--card:light-dark(#eef8f9,#13303a);--ink:light-dark(#0d2f3a,#eaf5f6);--soft:light-dark(#45636d,#a3bfc6);--line:light-dark(#c9e0e3,#28505c);
+--red:light-dark(#d8321f,#ff8068);--redink:light-dark(#ffffff,#2a0a04);--ok:light-dark(#1d7a3a,#74d492);--mid:light-dark(#9a5b00,#f3b84e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,"Readex Pro",Tahoma,sans-serif;font-weight:400;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 14px}
+button:disabled{opacity:.45;cursor:default}
+input,select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 12px;width:100%}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);color:var(--redink);border-color:var(--red);font-weight:700}
+[hidden]{display:none!important}
+.top{background:var(--sea2);color:#fff;padding:14px max(16px,4vw) 0}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+h1{font-size:clamp(32px,6vw,46px)}
+.mon{display:flex;align-items:center;gap:6px;margin-inline-start:auto;font-weight:700}
+.mon button{background:none;border-color:#ffffff66;width:44px;padding:0;font-size:20px}
+nav{flex-basis:100%;display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:10px clamp(9px,2.4vw,16px);border-radius:12px 12px 0 0;font-weight:600}
+nav a[aria-current]{background:var(--bg);color:var(--ink)}
+.note{background:var(--mid);color:var(--bg);padding:10px max(16px,4vw)}
+.note>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
+.note button{color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:18px max(16px,4vw) 60px}
+#race{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.map{border-radius:20px;overflow:hidden;background:var(--sea);position:relative}
+.map svg{display:block;width:100%;height:auto}
+svg text{font-family:"Readex Pro",Tahoma,sans-serif}
+.boat{cursor:pointer}.boat .g{transition:transform .45s ease}
+.play{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--sea2);color:#fff}
+.play button{color:#fff;background:none;border-color:#ffffff80;flex:none}
+.play input{padding:0;border:0;background:none;accent-color:#ffd166}
+.play output{flex:none;min-width:84px;font-weight:600;font-size:14px}
+h2{font-size:30px;margin-bottom:8px}h3{font-size:21px}
+ol,ul{margin:0;padding:0;list-style:none}
+.row{width:100%;display:grid;grid-template-columns:34px 40px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;padding:10px 6px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.row .rk{font:28px Lalezar;text-align:center}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:var(--c)}
+.bar{height:9px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .45s}
+.row b{font-size:17px}.row small,.mut{color:var(--soft);font-size:14px}
+.pt{font:26px Lalezar;text-align:center;line-height:1}.pt small{display:block;font:13px "Readex Pro",Tahoma}
+.days{display:flex;gap:3px;align-items:flex-end;height:92px;padding:12px 6px 4px;border-bottom:1px solid var(--line)}
+.days span{flex:1;max-width:24px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:13px;line-height:1.3;color:var(--soft)}
+.days i{display:block;flex:none;background:var(--c);border-radius:4px 4px 0 0;min-height:2px}.days .lv i{background:none;border:1px dashed var(--soft);height:30%}
+.days span:nth-child(even) em{visibility:hidden}.days em{font-style:normal}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dn{display:flex;gap:10px;align-items:center;margin-bottom:14px}.dn h2{margin:0;flex:1}.dn button{width:44px;padding:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.hd{display:flex;gap:10px;align-items:center;margin-bottom:6px}.hd h3{flex:1}
+.tk{border-top:1px solid var(--line);padding:10px 0}
+.tk p{margin:0 0 6px;font-weight:600;overflow-wrap:anywhere}
+.seg{display:flex;gap:6px;margin-bottom:6px}.seg button{flex:1;padding:0 6px;font-size:15px}
+.seg [aria-pressed=true]{font-weight:700;color:var(--bg)}
+.seg [data-r=d][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}.seg [data-r=p][aria-pressed=true]{background:var(--mid);border-color:var(--mid)}.seg [data-r=n][aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.add{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:10px}.add button{flex:none}
+.win{background:var(--sea);border-radius:20px;overflow:hidden;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.win button{color:var(--ink)}.win>div{padding:clamp(18px,4vw,44px)}.win h2{font-size:clamp(44px,8vw,76px);margin:4px 0}.win p{margin:0 0 6px;font-size:17px}
+:root .win{background:light-dark(#0c6f7a,#0b3a46)}
+.win svg{width:100%;height:100%;display:block;min-height:240px}
+.pod{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px}
+.steps li{padding:12px 0;border-bottom:1px solid var(--line)}.steps b{display:block}
+form{display:grid;gap:10px;margin:10px 0}label{font-weight:600;font-size:15px}label input,label select{margin-top:4px;font-weight:400}
+.wd{display:flex;flex-wrap:wrap;gap:6px}.wd button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem div:nth-child(2){flex:1;overflow-wrap:anywhere;line-height:1.35}
+.sc{display:flex;gap:4px;height:54px;margin:10px 0;color:#fff;font-weight:700}.sc div{display:grid;place-items:center;border-radius:10px;font-size:14px;text-align:center;line-height:1.2;background:light-dark(#0c6f7a,#155766)}
+#toast{position:fixed;bottom:18px;inset-inline:16px;margin:auto;width:fit-content;max-width:520px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;z-index:9}
+@media(max-width:680px){#race,.win{grid-template-columns:minmax(0,1fr)}.win>svg{max-height:260px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+ <h1>سباق الموظفين</h1>
+ <div class="mon"><button type="button" id="mp" aria-label="الشهر اللي فات">›</button><span id="ml"></span><button type="button" id="mn" aria-label="الشهر اللي بعده">‹</button></div>
+ <nav aria-label="الأقسام"><a href="#race">السباق</a><a href="#day">مهام اليوم</a><a href="#winner">الموظف المثالي</a><a href="#team">الفريق</a></nav>
+</div></header>
+<div class="note" id="note" hidden role="status"><div><span id="nt"></span><button type="button" id="nb"></button></div></div>
+<main>
+<section id="s-race"><div id="race">
+ <div class="map"><svg id="map" viewBox="0 0 587 830" role="img" aria-label="خريطة مصر وعليها مراكب الموظفين في النيل من أسوان للإسكندرية"></svg>
+  <div class="play"><button type="button" id="pl">شغّل السباق</button><input type="range" id="sl" min="0" aria-label="يوم السباق"><output id="so"></output></div></div>
+ <div><h2 id="lt">الترتيب</h2><p class="mut" id="ls" style="margin:0 0 6px"></p><ol id="lb"></ol>
+  <div class="acts"><button type="button" id="cp" class="pri">انسخ الترتيب للواتساب</button><button type="button" id="rf">حدّث من الكالندر</button></div></div>
+</div></section>
+<section id="s-day" hidden><div class="dn"><button type="button" id="dp" aria-label="اليوم اللي فات">›</button><h2 id="dt"></h2><button type="button" id="dn" aria-label="اليوم اللي بعده">‹</button></div><div class="cards" id="dc"></div><div id="un"></div></section>
+<section id="s-winner" hidden><div id="wn"></div></section>
+<section id="s-team" hidden><div class="two">
+ <div><h2>الربط بالكالندر</h2><ol class="steps">
+  <li><b>اعمل كالندر جديد اسمه «سباق الفريق»</b>من Google Calendar على الكمبيوتر: علامة + جنب Other calendars، وبعدها Create new calendar.</li>
+  <li><b>شاركه مع كل موظف</b>من إعدادات الكالندر، Share with specific people، واختار «Make changes to events».</li>
+  <li><b>اختاره هنا</b><label for="cal">الكالندر اللي السباق بيقرا منه</label><select id="cal"></select></li></ol>
+  <h2 style="margin-top:22px">الموظفين</h2><div id="ms"></div>
+  <form id="mf"><label>الاسم<input id="f-n" required maxlength="40" autocomplete="off"></label><label>إيميل Google بتاعه<input id="f-e" type="email" dir="ltr" autocomplete="off"></label><button class="pri">ضيف الموظف</button></form></div>
+ <div><h2>النقط بتتحسب إزاي</h2><p style="margin:0">كل يوم شغل ليه 100 نقطة، والترتيب بمتوسط الأيام مش بعدد المهام، عشان محدش يكسب بتقسيم الشغل لحتت صغيرة.</p>
+  <div class="sc"><div style="flex:20">التخطيط<br>20</div><div style="flex:60">التنفيذ<br>60</div><div style="flex:20">التقرير<br>20</div></div>
+  <ul class="steps"><li><b>التخطيط</b>كتب مهمة واحدة على الأقل قبل ميعاد الصبح.</li><li><b>التنفيذ</b>«تم» بمهمة كاملة، و«جزء» بنص مهمة، و«ماتمش» بصفر.</li><li><b>التقرير</b>كل مهام اليوم اتكتب نتيجتها في نفس اليوم أو اليوم اللي بعده.</li><li><b>الإجازات</b>يوم عنوانه «إجازة» بيتشال من حساب الموظف. و«إجازة رسمية» وعطلات مصر العامة بتتشال من حساب الكل. والموظف الجديد بيتحسب من يوم انضمامه.</li><li><b>شرط الموظف المثالي</b>يكون اشتغل نص أيام السباق على الأقل. ولو اتساووا، الأعلى في نسبة التنفيذ يكسب.</li></ul>
+  <h3 style="margin:20px 0 6px">مواعيد الشغل</h3><label for="dl">آخر ميعاد لكتابة المهام الصبح</label><input id="dl" type="time"><p style="margin:12px 0 6px;font-weight:600;font-size:15px">أيام الشغل</p><div class="wd" id="wd"></div>
+  <h3 style="margin:24px 0 6px">رسالة للموظفين</h3><p class="mut" id="mg" style="white-space:pre-line;margin:0 0 10px"></p><button type="button" id="cm">انسخ الرسالة</button></div>
+</div></section>
+</main>
+<div id="toast" hidden role="status"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=i=>document.getElementById(i),TZ="Africa/Cairo",CAL="Google Calendar";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MON=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],DOW=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"];
+const COL=["#c22f1c","#1d4fa8","#7a2f9e","#0a6b4f","#b8480a","#9c1f5e","#38506b","#6b5200","#0b6d85","#5c3a24","#3f3fb5","#7d1f2b"];
+const df=new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+const loc=x=>{const p={};df.formatToParts(new Date(x)).forEach(a=>p[a.type]=a.value);return{d:`${p.year}-${p.month}-${p.day}`,t:`${p.hour}:${p.minute}`}};
+const now=()=>loc(Date.now()),today=()=>now().d;
+const U=d=>new Date(d+"T12:00:00Z"),iso=u=>u.toISOString().slice(0,10),plus=(d,n)=>{const u=U(d);u.setUTCDate(u.getUTCDate()+n);return iso(u)},dow=d=>U(d).getUTCDay();
+const mAdd=(m,n)=>{const[a,b]=m.split("-").map(Number);return new Date(Date.UTC(a,b-1+n,1)).toISOString().slice(0,7)};
+const mName=m=>`${MON[m.slice(5)-1]} ${m.slice(0,4)}`,dName=d=>`${DOW[dow(d)]} ${+d.slice(8)} ${MON[d.slice(5,7)-1]}`;
+const mDays=m=>{const r=[];for(let d=m+"-01";d.startsWith(m);d=plus(d,1))r.push(d);return r};
+let tt;const toast=s=>{$("toast").textContent=s;$("toast").hidden=false;clearTimeout(tt);tt=setTimeout(()=>$("toast").hidden=true,4500)};
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast("اتنسخ. الزقه في الواتساب.")}catch(e){toast("المتصفح منع النسخ. جرّب تاني.")}};
+
+/* ---------- state ---------- */
+let set={cal:"",days:[0,1,2,3,4],dl:"11:00"},team=[],demo=true,booted=false;
+let db=null,mcp=null,store={},busy=new Set(),err="",calList=[],drafts={};
+let month=today().slice(0,7),day=null,sel=null,upTo=null,timer=null;
+const people=()=>demo?DT:team;
+
+/* ---------- reading a calendar event ---------- */
+const RES=[["d",/^(?:✅|☑️?|✔️?|تم(?=[\s:،.\-]|$))[\s:،.\-]*/],["p",/^(?:🟡|🔶|جزء(?=[\s:،.\-]|$)|جزئي)[\s:،.\-]*/],["n",/^(?:❌|✖️?|ماتمش|متمش|ما تمش|لم يتم)[\s:،.\-]*/]];
+const MARK={d:"✅",p:"🟡",n:"❌"};
+const strip=s=>{const h=String(s||"").replace(/<br\s*\/?>|<\/(p|div|li)>/gi,"\n");return new DOMParser().parseFromString(h,"text/html").body.textContent};
+const STAMP=/\[تقرير (\d{4}-\d\d-\d\d) (\d\d:\d\d)\]/;
+function parse(e,ppl){
+ let t=String(e.summary||"").trim(),res=null,who=null,pre="";
+ const takeR=()=>{for(const[k,r]of RES)if(r.test(t)){res??=k;t=t.replace(r,"").trim();return}};
+ takeR();
+ const off=/^(إجازة رسمية|اجازة رسمية|عطلة)/.test(t);
+ for(const p of[...ppl].sort((a,b)=>b.name.length-a.name.length))if(t.startsWith(p.name)&&/^\s*[:\-،]/.test(t.slice(p.name.length))){who=p.id;pre=p.name+": ";t=t.slice(p.name.length).replace(/^\s*[:\-،]\s*/,"");break}
+ takeR();
+ if(!who){const m=(e.creator?.email||"").toLowerCase();who=ppl.find(p=>p.email&&p.email.toLowerCase()===m)?.id||null}
+ const s=e.start||{},d=s.date||(s.dateTime&&loc(s.dateTime).d),c=e.created?loc(e.created):{d,t:"00:00"},u=e.updated?loc(e.updated).d:d;
+ const txt=strip(e.description),st=txt.match(STAMP),nm=txt.match(/عملت إيه:\s*(.*)/);
+ return{id:e.id,d,title:t||"من غير عنوان",res,who,pre,off,leave:/^(إجازة|اجازة|أجازة)/.test(t)&&!off,made:c,rep:st?st[1]:u,note:nm?nm[1].trim():(res?txt.replace(STAMP,"").trim():""),raw:e.description||""};
+}
+/* ---------- demo ---------- */
+const DT=["سارة","كريم","منى","يوسف","هبة"].map((name,i)=>({id:"x"+i,name,email:"",color:COL[i]}));
+const JOBS=[["مراجعة كشف الحضور","مقابلة مرشحين","تجهيز عقد موظف","رد على إيميلات الموظفين"],["متابعة 10 عملاء","عرض سعر لعميل جديد","تحديث شيت المبيعات","مكالمة متابعة"],["تصميم بوستين","رد على رسايل الصفحة","خطة محتوى الأسبوع","تقرير الإعلانات"],["مراجعة فواتير الموردين","تسوية البنك","تقرير المصروفات","متابعة التحصيل"],["جرد المخزن","تجهيز طلبات الشحن","متابعة المندوبين","تحديث أرصدة الأصناف"]];
+const SK=[.9,.8,.86,.66,.74];
+function demoMonth(m){
+ const td=today(),out=[];let s=0;for(const c of m)s=s*31+c.charCodeAt(0)|0;
+ const rnd=()=>{s=s*1664525+1013904223|0;return(s>>>8)/16777216};
+ mDays(m).filter(d=>d<=td&&set.days.includes(dow(d))).forEach((d,di)=>DT.forEach((p,i)=>{
+  if(di===7&&i===2){out.push({id:d+i,d,title:"إجازة",who:p.id,leave:true,made:{d,t:"08:00"},rep:d,note:"",raw:"",pre:""});return}
+  const late=rnd()>SK[i]+.06,rep=rnd()<SK[i]+.08,n=3+(rnd()>.6);
+  for(let j=0;j<n;j++){const r=rnd(),open=d===td&&(j===n-1||!rep);out.push({id:d+i+j,d,title:JOBS[i][(di+j)%4],who:p.id,pre:"",made:{d,t:late?"12:20":"08:40"},rep:rep?d:plus(d,3),res:open?null:r<SK[i]-.04?"d":r<SK[i]+.09?"p":"n",note:"",raw:""})}
+ }));return out}
+
+/* ---------- scoring ---------- */
+const evs=m=>demo?(store["demo"+m]??=demoMonth(m)):(store[m]||[]);
+function calc(m,limit){
+ const E=evs(m),td=today(),offs=new Set(E.filter(e=>e.off).map(e=>e.d));
+ const wd=mDays(m).filter(d=>set.days.includes(dow(d))&&!offs.has(d)),past=wd.filter(d=>d<=td&&(!limit||d<=limit));
+ const by={};E.forEach(e=>{if(e.who&&!e.off)((by[e.who]??={})[e.d]??=[]).push(e)});
+ /* a member's days count from the day they joined, or their first event if earlier */
+ const from=p=>[p.at?loc(p.at).d:"",...Object.keys(by[p.id]||{})].sort()[0]||"";
+ const first=people().map(from).sort()[0]||"",span=past.filter(d=>d>=first).length;
+ const rows=people().map((p,i)=>{const st=from(p);let before=0;
+  const days=[];let sum=0,cnt=0,did=0,all=0,worked=0;
+  past.forEach(d=>{if(d<st){before++;return}const L=by[p.id]?.[d]||[],T=L.filter(e=>!e.leave);
+   if(L.some(e=>e.leave)){days.push({d,leave:true});return}
+   const plan=T.some(e=>e.made.d<d||(e.made.d===d&&e.made.t<=set.dl))?20:0,rep=T.filter(e=>e.res),ex=T.reduce((a,e)=>a+(e.res==="d"?1:e.res==="p"?.5:0),0);
+   const full=T.length&&rep.length===T.length;
+   if(d===td&&!full){days.push({d,open:true,s:0});return} /* today counts once its report is complete */
+   const s=T.length?plan+60*ex/T.length+(full&&rep.every(e=>e.rep<=plus(d,1))?20:0):0;
+   if(T.length)worked++;did+=ex;all+=T.length;sum+=s;cnt++;days.push({d,s})});
+  const avg=cnt?sum/cnt:0,pass=cnt?cnt+before+days.filter(x=>x.leave).length:0;
+  return{p,i,days,avg,cnt,did,all,worked,ex:all?did/all:0,pos:wd.length?avg/100*pass/wd.length:0,ok:worked>=Math.max(1,span/2)}});
+ rows.sort((a,b)=>b.avg-a.avg||b.ex-a.ex||b.worked-a.worked||a.i-b.i);
+ const same=(a,b)=>a.avg===b.avg&&a.ex===b.ex&&a.worked===b.worked;
+ rows.forEach((r,i)=>r.rk=i&&same(r,rows[i-1])?rows[i-1].rk:i+1);
+ const done=td>=mAdd(m,1)+"-01",el=rows.filter(r=>r.ok&&r.avg>0);
+ return{wd,past,rows,done,win:el.filter(r=>same(r,el[0]))}}
+
+/* ---------- map: real coordinates (lon, lat) ---------- */
+const X=l=>(l-28.6)*89,Y=l=>(31.9-l)*100;
+const COAST=[[25,31.6],[27.2,31.35],[28.9,30.85],[29.9,31.22],[30.35,31.47],[31,31.6],[31.9,31.52],[32.3,31.27],[33.1,31.05],[33.8,31.13],[34.22,31.32],[34.9,29.49],[34.65,28.9],[34.45,28],[34.25,27.73],[33.6,28.24],[33.2,28.9],[32.75,29.5],[32.55,29.95],[32.35,29.6],[32.65,29.1],[33.08,28.36],[33.55,27.65],[33.83,27.25],[33.95,26.75],[34.28,26.1],[34.9,25.07],[35.5,24.2],[35.5,23],[25,23]];
+const RIVER=[[32.9,24.09],[32.95,24.47],[32.87,24.98],[32.55,25.29],[32.64,25.69],[32.78,26],[32.72,26.16],[32.24,26.05],[31.7,26.55],[31.18,27.18],[30.84,27.73],[30.75,28.11],[30.85,28.6],[31.1,29.07],[31.27,29.6],[31.23,30.04],[31.05,30.35],[30.82,30.82],[30.53,31.12],[30.2,31.13],[29.95,31.17]];
+const CITY=[["أسوان",32.9,24.09],["إدفو",32.87,24.98],["الأقصر",32.64,25.69],["قنا",32.72,26.16],["سوهاج",31.7,26.55],["أسيوط",31.18,27.18],["المنيا",30.75,28.11],["بني سويف",31.1,29.07],["القاهرة",31.23,30.04],["الإسكندرية",29.95,31.17]];
+const cr=(P,n=14)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],d=P[i+2]||c;for(let k=0;k<n;k++){const t=k/n,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);o.push([f(0),f(1)])}}o.push(P.at(-1));return o};
+const pr=P=>P.map(([a,b])=>[X(a),Y(b)]),dstr=P=>"M"+P.map(p=>p.map(v=>v.toFixed(1)).join()).join("L");
+const R=cr(pr(RIVER)),len=[0];for(let i=1;i<R.length;i++)len.push(len[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
+const at=f=>{const t=Math.max(0,Math.min(1,f))*len.at(-1);let i=1;while(i<len.length-1&&len[i]<t)i++;const k=(t-len[i-1])/(len[i]-len[i-1]||1);return[0,1].map(j=>R[i-1][j]+(R[i][j]-R[i-1][j])*k)};
+const near=(x,y)=>{let b=0,m=1e9;R.forEach((p,i)=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<m){m=d;b=i}});return len[b]/len.at(-1)};
+const CF=CITY.map(c=>near(X(c[1]),Y(c[2])));
+const land=dstr(cr(pr(COAST),6)),riv=dstr(R),dam=dstr(cr(pr([[31.2,30.15],[31.2,30.5],[31.45,31],[31.8,31.5]]))),ros=dstr(cr(pr([[30.53,31.12],[30.4,31.46]])));
+$("map").innerHTML=`<defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea)"/><stop offset="1" style="stop-color:var(--sea2)"/></linearGradient><linearGradient id="gl" x1="1" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--land)"/><stop offset="1" style="stop-color:var(--land2)"/></linearGradient><clipPath id="cl"><path d="${land}Z"/></clipPath></defs>
+<rect width="587" height="830" fill="url(#gs)"/><g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round">${[[40,22],[250,14],[470,30],[520,470],[470,520],[545,600],[505,395]].map(([x,y])=>`<path d="M${x},${y}q7,-7 14,0t14,0"/>`).join("")}</g>
+<path d="${land}Z" fill="#000" opacity=".16" transform="translate(-6,8)"/><path d="${land}Z" fill="url(#gl)" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+<g clip-path="url(#cl)"><g style="fill:var(--land2)">${[[60,330],[130,470],[40,610],[190,690],[420,380],[380,560],[470,700]].map(([x,y])=>`<path d="M${x-60},${y}q35,-34 62,-6q30,-22 66,6q-60,12 -128,0Z" opacity=".75"/>`).join("")}</g>
+<path d="${dstr(pr([[31.2,30],[29.7,31.2],[30.4,31.6],[31.9,31.6],[32.3,31.2]]))}Z" style="fill:var(--green)"/><path d="${riv}" fill="none" style="stroke:var(--green)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="${dam}" fill="none" style="stroke:var(--nile)" stroke-width="7"/><path d="${ros}" fill="none" style="stroke:var(--nile)" stroke-width="7"/></g>
+<path d="${riv}" fill="none" style="stroke:var(--nile)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path id="ideal" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 9"/>
+<g fill="#fff" font-size="15" font-weight="600" opacity=".95" text-anchor="middle"><text x="300" y="21">البحر المتوسط</text><text x="535" y="560">البحر الأحمر</text></g><text x="478" y="205" font-size="15" text-anchor="middle" font-weight="600" style="fill:var(--ink)">سيناء</text>
+<g font-size="15" font-weight="700" style="fill:var(--ink)">${CITY.map((c,i)=>{const[x,y]=at(CF[i]),last=i===CITY.length-1;return`<circle cx="${x}" cy="${y}" r="6" fill="#fff" style="stroke:var(--ink)" stroke-width="2.5"/><text direction="rtl" x="${last?x-14:x+26}" y="${last?y+32:y+5}" text-anchor="${last?"start":"end"}">${c[0]}</text>`}).join("")}</g>
+<g transform="translate(${at(1)[0]-10},${at(1)[1]-6})"><path d="M0,0V-46" stroke="#fff" stroke-width="4"/><path d="M0,-46h-34l8,11l-8,11h34Z" style="fill:var(--red)"/></g><g id="pace"></g><g id="bs"></g>`;
+const boat=(c,n)=>`<path d="M-24,12H24Q18,25 8,25H-10Q-20,24 -24,12Z" fill="#5b3418"/><path d="M-24,12H24L22,16H-23Z" fill="#fff" opacity=".85"/><path d="M-6,12V-34" stroke="#5b3418" stroke-width="3"/><path d="M-6,-36Q20,-18 22,8H-6Z" fill="${c}"/><path d="M-6,-36Q8,-18 6,8H-6Z" fill="#fff" opacity=".2"/><path d="M-10,-26Q-20,-8 -20,8H-10Z" fill="#fff"/><text x="5" y="3" fill="#fff" font-size="15" font-weight="700" text-anchor="middle">${esc([...n][0]||"")}</text>`;
+let drawn="";
+function drawBoats(c){
+ const g=$("bs"),key=people().map(p=>p.id+p.name+p.color).join("|");
+ if(key!==drawn){drawn=key;g.innerHTML=people().map(p=>{const w=Math.min(120,[...p.name].length*9+22);return`<g class="boat" data-p="${esc(p.id)}" tabindex="0" role="button" aria-label="${esc(p.name)}"><line stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/><g class="g">${boat(esc(p.color),p.name)}<rect x="${-w/2}" y="28" width="${w}" height="21" rx="10" fill="#fff"/><text y="43" font-size="14" font-weight="700" fill="#0d2f3a" text-anchor="middle">${esc(p.name)}</text></g></g>`}).join("")}
+ const box=[];c.rows.forEach(r=>{const[x,y]=at(r.pos);let bx=x,by=y-10;
+  out:for(const dy of[0,-68,68,-136,136])for(const k of[0,-1,-2,-3,-4,1,2]){const a=x+k*74,b=y-10+dy;if(a<38||a>548||b<44||b>778)continue;if(!box.some(q=>Math.abs(q[0]-a)<68&&Math.abs(q[1]-b)<74)){bx=a;by=b;break out}}
+  box.push([bx,by]);const n=[...g.children].find(e=>e.dataset.p===r.p.id);if(!n)return;
+  n.lastElementChild.style.transform=`translate(${bx}px,${by}px)`;const l=n.firstElementChild,mv=bx!==x||by!==y-10;l.setAttribute("x1",x);l.setAttribute("y1",y);l.setAttribute("x2",bx);l.setAttribute("y2",by+14);l.style.opacity=mv?1:0;
+  n.style.opacity=sel&&sel!==r.p.id?.55:1});
+ const f=c.wd.length?c.past.length/c.wd.length:0,k=R.filter((_,i)=>len[i]/len.at(-1)<=f);
+ $("ideal").setAttribute("d",k.length>1?dstr(k):"M0,0");
+ const[a,b]=at(f);$("pace").innerHTML=c.past.length&&people().length?`<g transform="translate(${a-150},${b+(f>.93?36:-26)})"><rect x="0" y="-16" width="126" height="24" rx="12" style="fill:var(--ink)"/><text x="63" y="1" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--bg)">100% لحد النهارده</text></g>`:"";
+}
+/* ---------- rendering ---------- */
+const num=v=>Math.round(v),V=()=>{const h=location.hash.slice(1);return["race","day","winner","team"].includes(h)?h:"race"};
+const where=f=>{let i=0;CF.forEach((x,k)=>{if(f>=x-.004)i=k});return CITY[i][0]};
+const av=p=>`<span class="av" style="--c:${esc(p.color)}">${esc([...p.name][0]||"")}</span>`;
+function race(){
+ const full=calc(month),c=upTo&&upTo<(full.past.at(-1)||"")?calc(month,upTo):full,n=full.past.length;
+ $("sl").max=Math.max(0,n-1);$("sl").value=Math.max(0,c.past.length-1);$("sl").disabled=$("pl").disabled=n<2;$("so").textContent=c.past.length?dName(c.past.at(-1)).replace(/^\S+ /,""):"";
+ drawBoats(c);
+ $("lt").textContent=full.done?"الترتيب النهائي":"الترتيب دلوقتي";
+ $("ls").textContent=n?`${c.past.length} يوم من ${c.wd.length} يوم شغل في ${mName(month)}. الرقم هو متوسط نقط اليوم من 100.`:`سباق ${mName(month)} لسه مابدأش. فيه ${c.wd.length} يوم شغل.`;
+ $("lb").innerHTML=c.rows.map(r=>`<li style="--c:${esc(r.p.color)}"><button type="button" class="row" data-p="${esc(r.p.id)}" aria-expanded="${sel===r.p.id}"><span class="rk">${r.rk}</span>${av(r.p)}<span><b>${esc(r.p.name)}</b> <small>وصل ${where(r.pos)}</small><span class="bar" style="display:block"><i style="width:${num(r.avg)}%"></i></span></span><span class="pt">${num(r.avg)}<small>${r.all?num(r.ex*100)+"% تنفيذ":"لسه"}</small></span></button>${sel===r.p.id?`<div class="days" role="img" aria-label="نقط كل يوم">${r.days.map(d=>`<span class="${d.leave?"lv":""}" title="${esc(dName(d.d))}: ${d.leave?"إجازة":d.open?"لسه التقرير":num(d.s)}"><i style="${d.leave?"":`height:calc((100% - 20px)*${(d.s||0)/100})`}"></i><em>${+d.d.slice(8)}</em></span>`).join("")}</div>`:""}</li>`).join("")||`<li class="mut">ضيف الموظفين من «الفريق» عشان المراكب تنزل الميه.</li>`;
+}
+const defDay=()=>{const c=calc(month);return c.past.at(-1)||c.wd[0]||month+"-01"};
+function dayView(){
+ day??=defDay();$("dt").textContent=dName(day);
+ const L=evs(day.slice(0,7)).filter(e=>e.d===day),act=document.activeElement?.id;
+ $("dc").innerHTML=people().map(p=>{const T=L.filter(e=>e.who===p.id&&!e.off),lv=T.some(e=>e.leave),W=T.filter(e=>!e.leave),dn=W.filter(e=>e.res).length;
+  return`<article class="card"><div class="hd">${av(p)}<h3>${esc(p.name)}</h3><span class="mut">${lv?"إجازة":W.length?`${dn} من ${W.length} عليها تقرير`:"لسه ماكتبش مهام"}</span></div>${W.map(e=>`<div class="tk"><p>${esc(e.title)}</p><div class="seg" role="group" aria-label="النتيجة">${[["d","تم"],["p","جزء"],["n","ماتمش"]].map(([k,t])=>`<button type="button" data-e="${esc(e.id)}" data-r="${k}" aria-pressed="${e.res===k}" ${busy.has(e.id)?"disabled":""}>${t}</button>`).join("")}</div><input id="n-${esc(e.id)}" data-n="${esc(e.id)}" aria-label="عملت إيه في: ${esc(e.title)}" placeholder="عملت إيه؟" maxlength="400" value="${esc(drafts["n-"+e.id]??e.note)}"></div>`).join("")}${lv?"":`<form class="add" data-a="${esc(p.id)}"><input id="a-${esc(p.id)}" aria-label="مهمة جديدة لـ ${esc(p.name)}" placeholder="مهمة جديدة" maxlength="120" value="${esc(drafts["a-"+p.id]||"")}"><button>ضيف</button></form>`}</article>`}).join("")||`<p class="mut">ضيف الموظفين الأول من «الفريق».</p>`;
+ if(act&&/^[na]-/.test(act))$(act)?.focus();
+ const un=L.filter(e=>!e.who&&!e.off);$("un").innerHTML=un.length?`<h3 style="margin:22px 0 4px">مهام مش معروف صاحبها</h3><p class="mut" style="margin:0">اللي كتبها إيميله مش في الفريق. اكتب اسم الموظف في أول العنوان، زي «سارة: ${esc(un[0].title)}».</p><ul>${un.map(e=>`<li>${esc(e.title)}</li>`).join("")}</ul>`:"";
+}
+function winner(){
+ const c=calc(month),w=c.win,top=c.rows.filter(r=>r.avg>0).slice(0,3);
+ if(!w.length){$("wn").innerHTML=`<h2>لسه مفيش موظف مثالي لشهر ${mName(month)}</h2><p>أول ما تتسجّل نتايج مهام، المتصدر هيظهر هنا. تقدر ترجع لشهر فات بالسهم اللي فوق.</p>`;return}
+ const r=w[0];$("wn").innerHTML=`<div class="win"><div><p>${c.done?"الموظف المثالي لشهر":"المتصدر لحد دلوقتي في"} ${mName(month)}</p><h2>${w.map(x=>esc(x.p.name)).join(" و")}</h2><p>متوسط ${num(r.avg)} نقطة في اليوم، وخلّص ${num(r.ex*100)}% من مهامه في ${r.worked} يوم شغل.</p><p>${c.done?"":"النتيجة النهائية بتطلع يوم 1 "+MON[mAdd(month,1).slice(5)-1]+"."}</p><div class="acts"><button type="button" id="wc">انسخ التهنئة</button></div></div>
+ <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#19a3b0"/><circle cx="300" cy="78" r="44" fill="#ffd166"/><path d="M0,190Q60,150 120,185T260,180T400,186V230H0Z" fill="#f7cf7d"/><path d="M0,212Q100,196 200,212T400,210V300H0Z" fill="#1272b8"/><g transform="translate(196,196) scale(3.3)">${boat(esc(r.p.color),r.p.name)}</g><path d="M0,268Q50,256 100,268T200,268T300,268T400,268V300H0Z" fill="#0f5c97"/><path d="M40,238q12,-10 24,0t24,0M310,244q12,-10 24,0t24,0" stroke="#fff" stroke-opacity=".6" stroke-width="4" fill="none"/></svg></div>
+ <div class="pod">${top.map(x=>`<div class="card"><div class="hd">${av(x.p)}<h3>${esc(x.p.name)}</h3><span class="pt">${num(x.avg)}</span></div><p class="mut" style="margin:0">المركز ${x.rk}. ${x.worked} يوم شغل، و${num(x.ex*100)}% تنفيذ.${x.ok?"":" أيامه أقل من شرط الفوز."}</p></div>`).join("")}</div>`;
+ $("wc").onclick=()=>copy(`${c.done?"الموظف المثالي لشهر":"متصدر سباق"} ${mName(month)}: ${w.map(x=>x.p.name).join(" و")}\nمتوسط ${num(r.avg)} نقطة في اليوم، ونسبة تنفيذ ${num(r.ex*100)}%.\nألف مبروك!`);
+}
+const msg=()=>`سباق الموظفين بدأ.\nالصبح قبل ${set.dl}: افتح كالندر «سباق الفريق» واكتب كل مهمة كـ event لوحدها في يومها.\nآخر اليوم: افتح كل مهمة واكتب في أول العنوان «تم» أو «جزء» أو «ماتمش»، وفي الوصف اكتب عملت إيه.\nلو إجازة: event عنوانه «إجازة».\nمثال: «تم: مراجعة كشف الحضور».`;
+function teamView(){
+ $("cal").innerHTML=`<option value="">${calList.length?"اختار الكالندر":mcp?"بحمّل الكالندرات":"الكالندر مش متوصّل"}</option>`+calList.map(c=>`<option value="${esc(c.id)}">${esc(c.summary||c.id)}</option>`).join("")+(set.cal&&!calList.some(c=>c.id===set.cal)?`<option value="${esc(set.cal)}">الكالندر المحفوظ</option>`:"");$("cal").value=set.cal;
+ $("ms").innerHTML=team.map(p=>`<div class="mem">${av(p)}<div><b>${esc(p.name)}</b><br><small class="mut" dir="ltr">${esc(p.email||"")}</small></div><button type="button" data-x="${esc(p.id)}">شيل</button></div>`).join("")||`<p class="mut" style="margin:0">لسه مفيش موظفين. أول موظف تضيفه بيقفل المثال ويبدأ السباق الحقيقي.</p>`;
+ $("dl").value=set.dl;$("wd").innerHTML=DOW.map((d,i)=>`<button type="button" data-d="${i}" aria-pressed="${set.days.includes(i)}">${d}</button>`).join("");$("mg").textContent=msg();
+}
+function banner(){
+ let t="",b="",f=null;const pm=mAdd(today().slice(0,7),-1);
+ if(err){t=err;b="جرّب تاني";f=()=>load(true)}
+ else if(demo&&booted){t="ده مثال بأسماء ومهام متألفة، عشان تشوف السباق شغال.";b="ابدأ بفريقك";f=()=>location.hash="team"}
+ else if(!demo&&!set.cal){t="اختار الكالندر اللي الفريق بيكتب فيه.";b="اختار";f=()=>location.hash="team"}
+ else if(!demo&&+today().slice(8)<=7&&month!==pm&&store[pm]){const w=calc(pm).win;if(w.length){t=`الموظف المثالي لشهر ${mName(pm)}: ${w.map(x=>x.p.name).join(" و")}`;b="شوف النتيجة";f=()=>{month=pm;upTo=day=null;location.hash="winner";render()}}}
+ $("note").hidden=!t;$("nt").textContent=t;$("nb").textContent=b;$("nb").onclick=f;
+}
+function render(){
+ const v=V();document.querySelectorAll("nav a").forEach(a=>a.hash==="#"+v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+ ["race","day","winner","team"].forEach(s=>$("s-"+s).hidden=s!==v);
+ $("ml").textContent=mName(month);$("mn").disabled=month>=mAdd(today().slice(0,7),1);
+ banner();({race,day:dayView,winner,team:teamView})[v]();
+}
+/* ---------- calendar ---------- */
+const call=async(tool,input,opt)=>{const r=await mcp.callTool(CAL,tool,input,opt);let p=r.payload;if(typeof p==="string")p=JSON.parse(p);return p||{}};
+async function list(id,m,fresh){let out=[],tok;for(let i=0;i<20;i++){const q={calendarId:id,startTime:m+"-01T00:00:00",endTime:mAdd(m,1)+"-01T00:00:00",timeZone:TZ,pageSize:250};if(tok)q.pageToken=tok;const p=await call("list_events",q,fresh?{cache:{refresh:true}}:undefined);out=out.concat(p.events||[]);tok=p.nextPageToken;if(!tok)return out}throw new Error("too many events")}
+const why=e=>({needs_reauth:"Google Calendar محتاج تسجّل دخوله تاني من إعدادات Claude.",server_not_connected:"وصّل Google Calendar من إعدادات Claude الأول.",tool_not_allowed:"الصفحة محتاجة إذنك عشان تقرا الكالندر."}[e?.code]||"ماقدرتش أوصل للكالندر. الأرقام اللي قدامك ممكن تكون قديمة.");
+let seq=0;
+async function load(fresh){
+ if(demo||!set.cal){render();return}
+ if(!mcp){err="افتح الصفحة من Claude وإنت مسجّل دخول عشان تقرا الكالندر.";render();return}
+ const s=++seq,ms=[month,mAdd(today().slice(0,7),-1)];$("rf").disabled=true;
+ try{for(const m of new Set(ms)){const raw=await list(set.cal,m,fresh);let hol=[];try{hol=(await list("ar.eg#holiday@group.v.calendar.google.com",m)).filter(e=>/عطلة عامة|public holiday/i.test(e.description||""))}catch(e){}
+   if(s!==seq)return;
+   store[m]=[...raw.filter(e=>e.status!=="cancelled").map(e=>parse(e,team)),...hol.map(e=>({id:e.id,d:e.start?.date,off:true,title:e.summary,who:null}))]}err=""}
+ catch(e){if(s!==seq)return;err=why(e)}
+ $("rf").disabled=false;render()}
+const find=id=>evs((day||month).slice(0,7)).find(e=>e.id===id);
+async function save(id,res,note){
+ const e=find(id);if(!e||busy.has(id))return;const old={...e},n=now();
+ const first=!e.res;e.res=res??e.res;e.note=note??e.note;if(first&&e.res)e.rep=n.d;
+ if(demo){delete drafts["n-"+id];render();return}
+ if(!mcp){Object.assign(e,old);toast("الكالندر مش متوصّل، فالنتيجة ماتحفظتش.");render();return}
+ busy.add(id);render();
+ try{const base=e.raw.replace(/(?:<br\s*\/?>|\n)*عملت إيه:[^\n<]*/g,"").replace(new RegExp("(?:<br\\s*/?>|\\n)*"+STAMP.source,"g"),"").trimEnd();
+  const own=base&&old.res&&strip(base).trim()===old.note?"":base; /* a note typed straight into the description becomes our note line */
+  const D=[own,e.note&&"عملت إيه: "+esc(e.note),e.res&&`[تقرير ${e.rep} ${n.t}]`].filter(Boolean).join("\n");
+  await call("update_event",{calendarId:set.cal,eventId:id,summary:(e.res?MARK[e.res]+" ":"")+e.pre+e.title,description:D,notificationLevel:"NONE"});e.raw=D;delete drafts["n-"+id]}
+ catch(x){Object.assign(e,old);toast("ماتحفظتش في الكالندر. جرّب تاني.")}
+ busy.delete(id);render()}
+async function addTask(pid,title){
+ const p=people().find(x=>x.id===pid),n=now();if(!p)return;
+ const local=id=>({id,d:day,title,who:pid,pre:p.name+": ",made:n,rep:n.d,res:null,note:"",raw:""});
+ if(demo){evs(day.slice(0,7)).push(local("t"+Date.now()));delete drafts["a-"+pid];render();return}
+ if(!mcp||!set.cal){toast("اختار الكالندر الأول من «الفريق».");return}
+ if(busy.has(pid))return;busy.add(pid);
+ try{await call("create_event",{calendarId:set.cal,summary:p.name+": "+title,startTime:day+"T00:00:00",endTime:plus(day,1)+"T00:00:00",allDay:true,timeZone:TZ,availability:"AVAILABILITY_FREE",notificationLevel:"NONE"});delete drafts["a-"+pid];busy.delete(pid);await load(true)}
+ catch(x){busy.delete(pid);toast("المهمة ماتضافتش في الكالندر. جرّب تاني.")}}
+/* ---------- events ---------- */
+const stop=()=>{clearInterval(timer);timer=null;$("pl").textContent="شغّل السباق"};
+$("pl").onclick=()=>{if(timer)return stop();const P=calc(month).past;let i=0;$("pl").textContent="وقّف";const go=()=>{upTo=P[i];race();if(++i>=P.length){upTo=null;stop()}};timer=setInterval(go,520);go()};
+$("sl").oninput=e=>{stop();upTo=calc(month).past[+e.target.value]||null;race()};
+const pick=id=>{sel=sel===id?null:id;race()};
+$("lb").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};
+$("bs").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};$("bs").onkeydown=e=>{const b=e.target.closest("[data-p]");if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(b.dataset.p)}};
+const go=n=>{stop();month=mAdd(month,n);upTo=day=null;render();load()};$("mp").onclick=()=>go(-1);$("mn").onclick=()=>go(1);
+const gd=n=>{let d=day;for(let i=0;i<7;i++){d=plus(d,n);if(set.days.includes(dow(d)))break}const m=d.slice(0,7);day=d;if(m!==month){month=m;load()}render()};$("dp").onclick=()=>gd(-1);$("dn").onclick=()=>gd(1);
+$("rf").onclick=()=>demo?toast("ده مثال. وصّل كالندر فريقك من «الفريق»."):load(true);
+$("cp").onclick=()=>{const c=calc(month);copy(`سباق ${mName(month)}، لحد ${c.past.length?dName(c.past.at(-1)):"أول يوم"}:\n${c.rows.map(r=>`${r.rk}. ${r.p.name}: ${num(r.avg)} نقطة، وصل ${where(r.pos)}`).join("\n")}`)};
+$("cm").onclick=()=>copy(msg());
+$("dc").onclick=e=>{const b=e.target.closest("[data-r]");if(b)save(b.dataset.e,b.dataset.r,$("n-"+b.dataset.e)?.value.trim())};
+$("dc").oninput=e=>{if(e.target.id)drafts[e.target.id]=e.target.value};
+$("dc").onchange=e=>{const id=e.target.dataset.n,x=id&&find(id);if(x&&x.res&&e.target.value.trim()!==x.note){const v=e.target.value.trim();setTimeout(()=>{if(x.note!==v)save(id,null,v)},300)}};
+$("dc").onsubmit=e=>{e.preventDefault();const f=e.target,t=f.querySelector("input").value.trim();if(t)addTask(f.dataset.a,t)};
+let wq=Promise.resolve();
+const write=fn=>{if(!db){toast("الحفظ مش متاح هنا. افتح الصفحة من Claude وإنت مسجّل دخول.");return false}wq=wq.then(fn).catch(()=>toast("الإعدادات ماتحفظتش. جرّب تاني."));return true};
+const putSet=ch=>{const n={...set,...ch};if(!write(()=>db.doc("settings/main").set(n))){render();return false}set=n;return true};
+$("cal").onchange=e=>{if(putSet({cal:e.target.value})){store={};load(true)}};
+$("dl").onchange=e=>{if(e.target.value&&putSet({dl:e.target.value})){render();load()}};
+$("wd").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;const d=+b.dataset.d,n=set.days.includes(d)?set.days.filter(x=>x!==d):[...set.days,d];if(n.length&&putSet({days:n})){day=null;render()}};
+$("mf").onsubmit=e=>{e.preventDefault();const name=$("f-n").value.trim(),email=$("f-e").value.trim();if(!name)return;
+ if(team.some(p=>p.name===name||(email&&p.email.toLowerCase()===email.toLowerCase()))){toast("الموظف ده متضاف قبل كده.");return}
+ const used=team.map(p=>p.color),p={name,email,color:COL.find(c=>!used.includes(c))||COL[team.length%COL.length],at:Date.now()},id="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ if(write(()=>db.doc("team/"+id).set(p)))$("mf").reset()};
+$("ms").onclick=e=>{const b=e.target.closest("[data-x]");if(!b)return;if(b.dataset.sure)write(()=>db.doc("team/"+b.dataset.x).delete());else{b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="شيل"}},4000)}};
+addEventListener("hashchange",()=>{stop();upTo=null;render()});
+setInterval(()=>{if(!demo&&!document.hidden&&!busy.size&&!/^[na]-/.test(document.activeElement?.id||""))load(true)},3e5);
+/* ---------- start ---------- */
+const hot=window.claude?.hot,F=["f-n","f-e"];hot?.snapshot?.(()=>({drafts,month,day,f:F.map(i=>$(i).value)}));
+const start=d=>{if(d?.month){drafts=d.drafts||{};month=d.month;day=d.day;F.forEach((i,k)=>$(i).value=d.f?.[k]||"")}render()};
+hot?.ready?hot.ready(start):start(hot?.data);render();
+(async()=>{
+ const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+ use("mcp").then(async m=>{mcp=m;if(!m){teamView();return}try{calList=(await call("list_calendars",{pageSize:250})).calendars||[]}catch(e){if(!demo)err=why(e)}if(V()==="team"&&!/^f-/.test(document.activeElement?.id||""))teamView();load()});
+ db=await use("db");if(!db){booted=true;banner();return}
+ let gotT=false,gotS=false;const both=()=>{if(gotT&&gotS){booted=true;load()}};
+ db.doc("settings/main").onSnapshot(s=>{if(s.exists)set={...set,...s.data()};gotS=true;both()},()=>{err="الإعدادات ماحمّلتش. حدّث الصفحة.";banner()});
+ db.collection("team").onSnapshot(q=>{if(!q.docs.length&&q.metadata?.fromCache)return;team=q.docs.map(d=>({email:"",...d.data(),id:d.id})).sort((a,b)=>(a.at||0)-(b.at||0));if(demo!==!team.length){demo=!team.length;day=null;sel=null}gotT=true;both()},()=>{err="بيانات الفريق ماحمّلتش. حدّث الصفحة.";banner()});
+})();
+}
+</script>
+</body>
+</html>
