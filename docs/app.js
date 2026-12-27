@@ -14,11 +14,12 @@
   const GAMES = ['رتّب الأحداث', 'خمّن الكلمة'];
   const LEVELS = ['', 'خفيف', 'متوسط', 'أقوى'], badge = (l) => LEVELS[l] ? `<span class="lv">${LEVELS[l]}</span>` : '';
   const MAX = 350; // أعلى نقط في اليوم: لعبتان × ١٥٠ + بونص ٥٠
-  const store = { get() { try { return JSON.parse(localStorage.getItem('caravan')); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('caravan', JSON.stringify(v)) : localStorage.removeItem('caravan'); } catch { /* التصفح الخاص */ } } };
+  const KEY = window.CARAVAN_KEY || 'caravan'; // نسخة التجربة لها حفظ منفصل على الجهاز نفسه
+  const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { /* التصفح الخاص */ } } };
   let me = store.get(), state = null, stateAt = 0, tab = 'd', view = '', timer = 0, busy = false, playing = null;
 
-  let photos = {}; try { photos = JSON.parse(localStorage.getItem('caravan-photos')) || {}; } catch { /* لا شيء محفوظ */ }
-  const keepPhotos = () => { try { localStorage.setItem('caravan-photos', JSON.stringify(photos)); } catch { /* الذاكرة ممتلئة */ } };
+  let photos = {}; try { photos = JSON.parse(localStorage.getItem(KEY + '-photos')) || {}; } catch { /* لا شيء محفوظ */ }
+  const keepPhotos = () => { try { localStorage.setItem(KEY + '-photos', JSON.stringify(photos)); } catch { /* الذاكرة ممتلئة */ } };
   const face = (p) => photos[p.id] ? `<img class="face" src="${esc(photos[p.id].img)}" alt="">` : `<span class="face" style="background:${COLORS[p.c % 12]}">${esc([...p.n][0])}</span>`;
   async function loadPhotos() {
     const ids = state.players.filter((p) => p.ph && photos[p.id]?.v !== p.ph).map((p) => p.id); if (!ids.length || loadPhotos.on) return;
