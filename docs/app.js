@@ -8,7 +8,7 @@
     name: 'اكتب اسماً من حرفين إلى ١٦ حرفاً.', pin: 'الرقم السري أربعة أرقام.', title: 'اكتب اسماً للمجموعة من حرفين إلى ٢٤ حرفاً.',
     group: 'لا توجد مجموعة بهذا الكود. راجعه مع صاحبك.', full: 'المجموعة اكتملت.', wrong: 'الرقم السري غير صحيح لهذا الاسم.',
     img: 'تعذّر استخدام هذه الصورة. جرّب صورة أخرى.', photo: 'ضع صورتك أولاً.',
-    early: 'أكمل المقطع أو الملخص أولاً.',
+    early: 'اقرأ الدرس أولاً.',
     locked: 'محاولات كثيرة خاطئة. جرّب بعد ربع ساعة.', auth: 'سجّل الدخول من جديد.', net: 'تعذّر الاتصال. تأكد من الإنترنت وحاول ثانيةً.',
   };
   const GAMES = ['رتّب الأحداث', 'خمّن الكلمة'];
@@ -198,7 +198,7 @@
     const mine = state?.players.find((p) => p.id === me.id);
     if (mine?.st === 2 || playing) return next();
     if (state?.ls) {
-      app.innerHTML = `<header class="scene"><h1>درس اليوم${badge(state.lv)}</h1><p>مقطع قصير من السيرة، ثم الأسئلة.</p>${LAND}</header><div class="pad stack"><ol class="path"><li>شاهد المقطع، أو اقرأ الملخص</li><li>رتّب أحداثه من الأقدم إلى الأحدث</li><li>خمّن الكلمة</li></ol><button class="btn">${mine?.st ? 'أكمل' : 'افتح الدرس'}</button><p class="small">خذ وقتك في الدرس. الوقت لا يُحسب إلا عندما تفتح الأسئلة.</p></div>`;
+      app.innerHTML = `<header class="scene"><h1>درس اليوم${badge(state.lv)}</h1><p>قصة قصيرة من السيرة، ثم الأسئلة.</p>${LAND}</header><div class="pad stack"><ol class="path"><li>اقرأ درس اليوم</li><li>رتّب أحداثه من الأقدم إلى الأحدث</li><li>خمّن الكلمة</li></ol><button class="btn">${mine?.st ? 'أكمل' : 'افتح الدرس'}</button><p class="small">خذ وقتك في الدرس. الوقت لا يُحسب إلا عندما تفتح الأسئلة.</p></div>`;
       $('.btn').onclick = (e) => once(e.currentTarget, next); return;
     }
     app.innerHTML = `<header class="scene"><h1>تحدي اليوم${badge(state?.lv)}</h1><p>لعبتان، دقيقة لكل لعبة، ومحاولة واحدة محسوبة.</p>${LAND}</header><div class="pad stack"><div class="sum"><div><span>رتّب الأحداث: من الأقدم إلى الأحدث</span></div><div><span>خمّن الكلمة: سورة أو نبي أو غزوة</span></div></div><p>يبدأ الأسبوع خفيفاً ثم يزيد يوماً بعد يوم. لكل لعبة ١٠٠ نقطة، وحتى ٥٠ للسرعة إذا أجبت صحيحاً. الأيام المتتالية تضيف حتى ٥٠.</p><button class="btn">${mine?.st ? 'أكمل التحدي' : 'ابدأ الآن'}</button><p class="small">يبدأ الوقت فور ضغط الزر، ولا يتوقف إذا خرجت.</p></div>`;
@@ -210,66 +210,29 @@
     if (view !== 'play') return;
     if (r.done) { playing = null; summary(r); } else { playing = { day: r.puzzle.day }; puzzle(r.puzzle); }
   }
-  // ---------- درس اليوم: مقطع يوتيوب محدد البداية والنهاية، أو ملخص مكتوب ومسموع ----------
+  // ---------- درس اليوم: ملخص يُقرأ قبل فتح الأسئلة ----------
   let lessonOff = () => {};
-  const mmss = (s) => `${ar(Math.floor(s / 60))}:${ar(Math.floor(s % 60)).padStart(2, '٠')}`;
-  const loadYT = () => loadYT.p = loadYT.p || new Promise((ok, bad) => {
-    if (window.YT?.Player) return ok();
-    const s = document.createElement('script'), fail = () => { loadYT.p = null; s.remove(); bad(); }, t = setTimeout(fail, 10000);
-    window.onYouTubeIframeAPIReady = () => { clearTimeout(t); ok(); }; s.onerror = () => { clearTimeout(t); fail(); };
-    s.src = 'https://www.youtube.com/iframe_api'; document.head.append(s);
-  });
   async function openLesson() {
     const r = await api('lesson', { day: playing?.day }); if (view !== 'play') return;
     if (!r.ok) return say(r.error);
     playing = { day: r.lesson.day }; r.seen ? next() : lesson(r.lesson);
   }
   function lesson(L) {
-    lessonOff(); window.scrollTo(0, 0);
-    const len = L.e - L.s, need = Math.floor(len * 0.9), got = new Set(); let player = null, tick = 0, read = 0, out = 0, how = 'v';
-    const done = { v: false, r: false };
+    lessonOff(); window.scrollTo(0, 0); let read = 0;
     app.innerHTML = `<header class="head"><p>الدرس ${ar(L.n)} من ${ar(L.of)}، ${esc(L.place)}</p><h2>${esc(L.title)}</h2></header><div class="pad stack">
-      <div class="seg"><button type="button" data-h="v" aria-pressed="true">شاهد المقطع</button><button type="button" data-h="r" aria-pressed="false">اقرأ الملخص</button></div>
-      <div id="pv-v" class="stack"><div class="yt"><div id="yt"></div><p>جارٍ تحميل المقطع…</p></div><p class="small" id="yn">مدة المقطع ${mmss(len)}، ويبدأ من مكانه في المحاضرة تلقائياً.</p></div>
-      <div id="pv-r" class="stack" hidden><div class="fact sumr">${L.sum.split(/(?<=[.؟»]) (?=[^«]{12})/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>${'speechSynthesis' in window ? '<button type="button" class="btn alt" id="tts">اسمع الملخص</button>' : ''}</div>
-      <div class="meter" role="progressbar" aria-label="ما أكملته من الدرس" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="small" id="ms"></p>
+      <div class="fact sumr">${L.sum.split(/(?<=[.؟»]) (?=[^«]{12})/).map((x) => `<p>${esc(x)}</p>`).join('')}</div>
+      <div class="meter" role="progressbar" aria-label="وقت القراءة" aria-valuemin="0" aria-valuemax="100"><i></i></div><p class="small" id="ms"></p>
       <button class="btn" id="go" disabled>افتح الأسئلة</button><p class="small">دقيقة لكل لعبة، ويبدأ الوقت عند الضغط.</p></div>`;
     const paint = () => {
-      if (got.size >= need || (out && (Date.now() - out) / 1000 >= need)) done.v = true;
-      if (read >= L.read) done.r = true;
-      const f = how === 'v' ? Math.max(got.size, out ? (Date.now() - out) / 1000 : 0) / need : read / L.read, pc = Math.round(Math.min(1, f) * 100);
+      const pc = Math.round(Math.min(1, read / L.read) * 100), ready = read >= L.read;
       $('.meter i').style.width = pc + '%'; $('.meter').setAttribute('aria-valuenow', pc);
-      $('#ms').textContent = done.v || done.r ? 'أكملت الدرس، والأسئلة جاهزة.' : how === 'v' ? (pc ? `باقي ${mmss(need * (1 - f))} وتفتح الأسئلة. التقديم لا يُحسب.` : 'شاهد المقطع حتى تفتح الأسئلة. التقديم لا يُحسب.') : `اقرأ بتمهل، تفتح الأسئلة بعد ${ar(Math.ceil(L.read - read))} ثانية.`;
-      if (!busy) $('#go').disabled = !(done.v || done.r);
+      $('#ms').textContent = ready ? 'الأسئلة جاهزة. راجع الدرس كما تحب قبل أن تفتحها.' : `اقرأ بتمهل، تفتح الأسئلة بعد ${ar(Math.ceil(L.read - read))} ثانية.`;
+      if (!busy) $('#go').disabled = !ready;
     };
-    const quiet = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); if ($('#tts')) $('#tts').textContent = 'اسمع الملخص'; };
-    lessonOff = () => { clearInterval(tick); quiet(); try { player?.destroy(); } catch { /* أُزيل من الصفحة */ } lessonOff = () => {}; };
-    tick = setInterval(() => {
-      if (!$('#go')) return lessonOff();
-      if (how === 'v' && player?.getPlayerState?.() === 1) { const t = Math.floor(player.getCurrentTime()); if (t >= L.s && t < L.e) got.add(t); }
-      if (how === 'r' && !document.hidden) read += 0.5;
-      paint();
-    }, 500);
-    $$('[data-h]').forEach((b) => { b.onclick = () => {
-      how = b.dataset.h; $$('[data-h]').forEach((x) => x.setAttribute('aria-pressed', x === b)); $('#pv-v').hidden = how !== 'v'; $('#pv-r').hidden = how !== 'r';
-      if (how === 'r') { try { player?.pauseVideo?.(); } catch { /* لم يجهز بعد */ } } else quiet(); paint();
-    }; });
-    if ($('#tts')) $('#tts').onclick = () => {
-      if (speechSynthesis.speaking) return quiet();
-      const all = speechSynthesis.getVoices(), voice = all.find((v) => /^ar/i.test(v.lang)); if (all.length && !voice) return toast('لا يوجد صوت عربي على هذا الموبايل. اقرأ الملخص.');
-      const parts = L.sum.replace(/ﷺ/g, 'صلى الله عليه وسلم').replace(/[﴿﴾«»]/g, '').split(/(?<=[.؟]) /);
-      parts.forEach((t, i) => { const u = new SpeechSynthesisUtterance(t); u.lang = 'ar'; if (voice) u.voice = voice; u.rate = 0.95; if (i === parts.length - 1) u.onend = () => $('#tts') && ($('#tts').textContent = 'اسمع الملخص'); speechSynthesis.speak(u); });
-      $('#tts').textContent = 'أوقف الصوت';
-    };
-    // إن مُنع التشغيل داخل اللعبة: يفتح المقطع في يوتيوب عند بدايته، ويُحسب الوقت من لحظة الفتح
-    const outside = () => {
-      if (!$('.yt')) return;
-      $('.yt').outerHTML = `<div class="fact stack"><p>المقطع لا يعمل داخل اللعبة على هذا الجهاز. افتحه في يوتيوب ثم ارجع هنا، أو اقرأ الملخص.</p><a class="btn wa" id="yo" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(L.yt)}&t=${L.s}s">افتح المقطع في يوتيوب</a></div>`;
-      $('#yn').textContent = `شاهد من ${mmss(L.s)} إلى ${mmss(L.e)}.`; $('#yo').onclick = () => { out = out || Date.now(); };
-    };
-    loadYT().then(() => { if (!$('#yt')) return; player = new YT.Player('yt', { videoId: L.yt, width: '100%', height: '100%', playerVars: { start: L.s, end: L.e, playsinline: 1, rel: 0, hl: 'ar', origin: location.origin }, events: { onError: outside } }); }).catch(outside);
+    const tick = setInterval(() => { if (!$('#go')) return lessonOff(); if (!document.hidden) read += 0.5; paint(); }, 500);
+    lessonOff = () => { clearInterval(tick); lessonOff = () => {}; };
     $('#go').onclick = (e) => once(e.currentTarget, async () => {
-      const r = await api('seen', { how: done.v ? 'v' : 'r', day: L.day }); if (view !== 'play') return;
+      const r = await api('seen', { how: 'r', day: L.day }); if (view !== 'play') return;
       if (!r.ok) return r.wait ? toast(`باقي ${ar(r.wait)} ثانية على الأقل.`) : say(r.error);
       lessonOff(); await next();
     });
