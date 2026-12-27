@@ -41,6 +41,7 @@ main{max-width:620px;margin:auto;padding-bottom:calc(92px + env(safe-area-inset-
 /* الخريطة */
 .scene.race{padding-bottom:14px}.where{padding:14px 16px 16px;background:var(--dune)}.where h2{font-size:27px}.where .btn{margin-top:12px}
 .map{position:relative;overflow:hidden;direction:ltr}.map>svg{display:block;width:100%;height:auto}.map text{font:600 15px Readex,Tahoma,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#f8dcae;stroke-width:4px;stroke-linejoin:round}
+.map.far{height:min(62vh,520px)}.map.far.open{height:auto}.map.far .les{font-size:12px;font-weight:500;fill:var(--soft)}.place.next{opacity:.62}.key2>*+*{margin-top:12px}
 .pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;left:0;top:0;padding:0 0 10px;pointer-events:auto;display:grid;justify-items:center}
 .pin .face{width:38px;height:38px;border:3px solid var(--c);background-color:var(--c);box-shadow:0 2px 4px #3a162055}.pin::after{content:"";position:absolute;bottom:3px;border:6px solid transparent;border-top:8px solid var(--c);border-bottom:0}
 .pin.me{z-index:2;padding:0 0 2px}.pin.me::after{display:none}.pin.me .face{width:44px;height:44px;margin-bottom:-13px;z-index:1}.pin.me svg{width:58px;height:46px}

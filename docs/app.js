@@ -105,9 +105,13 @@
   const daysText = (n) => n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوماً'}`;
   // الخريطة: محطات من طريق الهجرة، والمسافات رمزية بحسب النقط
   const STOPS = ['مكة', 'غار ثور', 'عسفان', 'قديد', 'العرج', 'بطن ريم', 'قباء', 'المدينة'], LEGS = STOPS.length - 1, DAY_GOAL = 280;
-  const goalOf = (k) => k === 'd' ? DAY_GOAL : k === 'w' ? 1700 : 7000 * Math.max(1, Math.ceil(Math.max(...state.players.map((p) => p.a)) / 7000));
-  const stopAt = (pts, goal) => Math.min(LEGS, Math.floor((pts / goal) * LEGS + 1e-9));
-  const stopPts = (i, goal) => Math.ceil((i * goal) / LEGS);
+  const J = window.JOURNEY, goalOf = (k) => k === 'd' ? DAY_GOAL : k === 'w' ? 1700 : J.LESSONS * DAY_GOAL;
+  // طريقان: طريق الهجرة لليوم والأسبوع، ورحلة السيرة كاملة للترتيب العام
+  const HIJRA = { names: STOPS, share: (i) => i / LEGS, along: (f) => f, end: 'وصلت إلى المدينة' };
+  const SEERAH = { names: J.STOPS.map((s) => s.t), share: (i) => J.STOPS[i].share, along: J.along, end: 'أتممت الرحلة' };
+  const routeOf = (k) => k === 'a' ? SEERAH : HIJRA;
+  const stopPts = (i, goal, R = HIJRA) => Math.ceil(R.share(i) * goal - 1e-9);
+  const stopAt = (pts, goal, R = HIJRA) => { let i = R.names.length - 1; while (i && pts < stopPts(i, goal, R)) i--; return i; };
   const pointsText = (n) => n === 1 ? 'نقطة واحدة' : n === 2 ? 'نقطتان' : `${ar(n)} ${n % 100 >= 3 && n % 100 <= 10 ? 'نقاط' : 'نقطة'}`;
   const TOP = 48, SIDE = [1, 0, 1, 1, 0, 1, 1, 0]; // اسم المحطة يمين الطريق أو يساره
   const ROAD = 'M258 358C190 368 104 350 112 309S246 285 256 244 122 219 112 177 236 154 246 117 196 77 128 68';
@@ -118,13 +122,16 @@
   <g transform="translate(62 -40)"><path fill="#fff6e6" d="M26 104V72h58v32ZM12 104V50l5-12 5 12v54Z"/><path fill="#1f7a4d" d="M40 72c0-15 6-20 15-25 9 5 15 10 15 25ZM12 50l5-12 5 12Z"/><path fill="#d9a366" d="M34 104V90q6-9 12 0v14ZM49 104V90q6-9 12 0v14ZM64 104V90q6-9 12 0v14Z"/></g><g id="stops"></g></svg>`;
   const seen = {}; let walk = 0;
   function drawMap(goal, L) {
-    const box = $('.map'), road = $('#road', box), len = road.getTotalLength(), k = box.clientWidth / 360, at = (f) => road.getPointAtLength(len * f);
-    const k0 = tab, mine = L.find((p) => p.id === me.id), reached = stopAt(mine[tab], goal);
-    $('#stops', box).innerHTML = STOPS.map((t, i) => { const q = at(i / LEGS), right = SIDE[i], end = i === LEGS, x = end ? q.x - 18 : q.x + (right ? 15 : -15); return `<circle cx="${q.x}" cy="${q.y}" r="8" fill="${i <= reached ? '#ffd36e' : '#fff6e6'}" stroke="#3a1620" stroke-width="3"/><text x="${x}" y="${q.y + (i ? 6 : 25)}" text-anchor="${right ? 'start' : 'end'}">${t}</text>`; }).join('');
+    const R = routeOf(tab), far = R === SEERAH, top = far ? J.TOP : TOP, box = $('.map'), road = $('#road', box), len = road.getTotalLength(), k = box.clientWidth / 360, at = (f) => road.getPointAtLength(len * f);
+    const k0 = tab, mine = L.find((p) => p.id === me.id), reached = stopAt(mine[tab], goal, R);
+    if (far) {
+      $$('.place', box).forEach((g) => g.classList.toggle('next', +g.dataset.i > reached));
+      $('#stops', box).innerHTML = J.STOPS.map((s, i) => { const x = s.side > 0 ? 306 : 54; return `<circle cx="${s.x}" cy="${s.y}" r="8" fill="${i <= reached ? '#ffd36e' : '#fff6e6'}" stroke="#3a1620" stroke-width="3"/><text x="${x}" y="${s.y + 27}" text-anchor="middle">${s.t}</text><text class="les" x="${x}" y="${s.y + 43}" text-anchor="middle">${s.to === s.from ? `الدرس ${ar(s.from)}` : `الدروس ${ar(s.from)}–${ar(s.to)}`}</text>`; }).join('');
+    } else $('#stops', box).innerHTML = STOPS.map((t, i) => { const q = at(i / LEGS), right = SIDE[i], end = i === LEGS, x = end ? q.x - 18 : q.x + (right ? 15 : -15); return `<circle cx="${q.x}" cy="${q.y}" r="8" fill="${i <= reached ? '#ffd36e' : '#fff6e6'}" stroke="#3a1620" stroke-width="3"/><text x="${x}" y="${q.y + (i ? 6 : 25)}" text-anchor="${right ? 'start' : 'end'}">${t}</text>`; }).join('');
     // من في المكان نفسه يقفون متجاورين، وأنا أولهم
     const put = [], pins = [], more = {};
     [mine, ...L.filter((p) => p !== mine)].forEach((p) => {
-      const f = Math.min(1, p[tab] / goal), q = at(f), dir = q.x > 180 ? -1 : 1;
+      const f = R.along(Math.min(1, p[tab] / goal)), q = at(f), dir = q.x > 180 ? -1 : 1;
       const slot = [0, 1, 2, 3].find((n) => put.every((o) => Math.hypot(o.x - (q.x * k + dir * n * 32), o.y - q.y * k) > 30));
       if (slot === undefined) { const o = put.reduce((a, b) => Math.hypot(a.x - q.x * k, a.y - q.y * k) < Math.hypot(b.x - q.x * k, b.y - q.y * k) ? a : b); more[o.id] = (more[o.id] || 0) + 1; return; }
       const dx = dir * slot * 32; put.push({ id: p.id, x: q.x * k + dx, y: q.y * k }); pins.push({ p, f, dx, from: seen[tab + p.id] ?? 0 });
@@ -132,15 +139,15 @@
     const el = document.createElement('div'); el.className = 'pins';
     el.innerHTML = pins.map(({ p }) => `<button class="pin ${p.id === me.id ? 'me' : ''} ${p.st === 1 ? 'go' : ''}" data-id="${esc(p.id)}" style="--c:${COLORS[p.c % 12]}" aria-label="${esc(p.n)}، ${ar(p[tab])}">${p.id === me.id ? '<em>أنت</em>' : ''}${face(p)}${p.id === me.id ? rider(COLORS[p.c % 12]) : ''}${more[p.id] ? `<i>+${ar(more[p.id])}</i>` : ''}</button>`).join('');
     box.append(el); const nodes = $$('.pin', el);
-    const place = (t) => pins.forEach((n, i) => { const f = n.from + (n.f - n.from) * t, q = at(f); seen[k0 + n.p.id] = f; nodes[i].style.transform = `translate(${q.x * k + n.dx}px,${(q.y + TOP) * k}px) translate(-50%,-100%)`; if (!i) { road.style.strokeDasharray = `${len * f} ${len * 2}`; road.style.opacity = f ? 1 : 0; } });
+    const place = (t) => pins.forEach((n, i) => { const f = n.from + (n.f - n.from) * t, q = at(f); seen[k0 + n.p.id] = f; nodes[i].style.transform = `translate(${q.x * k + n.dx}px,${(q.y + top) * k}px) translate(-50%,-100%)`; if (!i) { road.style.strokeDasharray = `${len * f} ${len * 2}`; road.style.opacity = f ? 1 : 0; } });
     cancelAnimationFrame(walk);
     if (matchMedia('(prefers-reduced-motion:reduce)').matches || pins.every((n) => n.from === n.f)) return place(1);
     const t0 = performance.now(), step = (now) => { const t = Math.max(0, Math.min(1, (now - t0) / 1400)); place(1 - (1 - t) ** 3); if (t < 1 && box.isConnected) walk = requestAnimationFrame(step); }; place(0); walk = requestAnimationFrame(step);
   }
   function whereAmI(goal, L) {
-    const mine = L.find((p) => p.id === me.id), pts = mine[tab], i = stopAt(pts, goal), out = [], over = tab === 'd' && mine.st === 2;
-    const head = i === LEGS ? 'وصلت إلى المدينة' : !pts ? 'أنت في مكة، أول الطريق' : pts === stopPts(i, goal) ? `أنت عند ${STOPS[i]}` : `أنت بين ${STOPS[i]} و${STOPS[i + 1]}`;
-    if (i < LEGS && !over) out.push(`المحطة التالية ${STOPS[i + 1]}، باقي ${pointsText(stopPts(i + 1, goal) - pts)}.`);
+    const mine = L.find((p) => p.id === me.id), pts = mine[tab], R = routeOf(tab), end = R.names.length - 1, i = stopAt(pts, goal, R), out = [], over = tab === 'd' && mine.st === 2;
+    const head = i === end ? R.end : !pts ? 'أنت في مكة، أول الطريق' : pts === stopPts(i, goal, R) ? `أنت عند ${R.names[i]}` : `أنت بين ${R.names[i]} و${R.names[i + 1]}`;
+    if (i < end && !over) out.push(`المحطة التالية ${R.names[i + 1]}، باقي ${pointsText(stopPts(i + 1, goal, R) - pts)}.`);
     const ahead = L.filter((p) => p[tab] > pts).pop();
     if (ahead) out.push(`أمامك ${esc(ahead.n)} بفارق ${pointsText(ahead[tab] - pts)}.`); else if (pts && L.length > 1) out.push(L.some((p) => p !== mine && p[tab] === pts) ? 'أنت في الصدارة مع غيرك.' : 'أنت في صدارة القافلة.');
     return `<h2>${head}</h2>${out.length ? `<p>${out.join(' ')}</p>` : ''}`;
@@ -149,13 +156,19 @@
     if (!state) { app.innerHTML = `<header class="scene"><h1>سباق القافلة</h1>${LAND}</header><p class="pad">جارٍ تحميل القافلة…</p>`; load(); return; }
     const mine = state.players.find((p) => p.id === me.id), L = sorted(), goal = goalOf(tab);
     app.innerHTML = `<header class="scene race"><div class="top"><div><h1>${esc(state.t)}</h1></div><div class="left">السباق القادم بعد<b id="left">${clockText()}</b></div></div></header>
-    <div class="tabs" role="group" aria-label="مدة الترتيب">${[['d', 'اليوم'], ['w', 'الأسبوع'], ['a', 'العام']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
+    <div class="tabs" role="group" aria-label="مدة الترتيب">${[['d', 'اليوم'], ['w', 'الأسبوع'], ['a', 'الرحلة']].map(([k, t]) => `<button data-t="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
     <div class="where">${whereAmI(goal, L)}${mine.st < 2 ? `<button class="btn" id="go">${mine.st ? 'أكمل تحدي اليوم' : 'ابدأ تحدي اليوم'}</button>` : ''}</div>
-    <div class="map">${MAP}</div><p class="small key">${tab === 'd' ? 'تصل المدينة اليوم' : tab === 'w' ? 'تصل المدينة هذا الأسبوع' : 'تصل المدينة'} عند ${pointsText(goal)}. المحطات من طريق الهجرة، والرسم تقريبي.</p>
-    <section>${L.map((p) => { const rank = 1 + L.filter((x) => x[tab] > p[tab]).length, tag = tab === 'd' && p.st < 2 ? ['لم يبدأ', 'يلعب الآن'][p.st] : [STOPS[stopAt(p[tab], goal)], p.s > 1 ? `${daysText(p.s)} متتالية` : ''].filter(Boolean).join('، ');
+    ${tab === 'a' ? `<div class="map far" id="far">${J.svg}</div><div class="pad key2"><p class="small">${ar(J.LESSONS)} درساً من السيرة في ${ar(J.STOPS.length)} محطة، مرتبة بالأحداث لا بالمسافات.</p><button class="btn alt" id="all" aria-expanded="false">افتح الخريطة كاملة</button></div>` : `<div class="map">${MAP}</div><p class="small key">${tab === 'd' ? 'تصل المدينة اليوم' : tab === 'w' ? 'تصل المدينة هذا الأسبوع' : 'تصل المدينة'} عند ${pointsText(goal)}. المحطات من طريق الهجرة، والرسم تقريبي.</p>`}
+    <section>${L.map((p) => { const rank = 1 + L.filter((x) => x[tab] > p[tab]).length, tag = tab === 'd' && p.st < 2 ? ['لم يبدأ', 'يلعب الآن'][p.st] : [routeOf(tab).names[stopAt(p[tab], goal, routeOf(tab))], p.s > 1 ? `${daysText(p.s)} متتالية` : ''].filter(Boolean).join('، ');
       return `<button class="lane ${p.id === me.id ? 'me' : ''}" data-id="${esc(p.id)}"><span class="rank">${ar(rank)}</span>${face(p)}<span class="who"><b>${esc(p.n)}</b><span class="tag">${tag}</span></span><span class="pts">${ar(p[tab])}</span></button>`; }).join('')}</section>
     <div class="pad"><button class="btn alt" id="inv">ادعُ أصحابك إلى القافلة</button></div>`;
     drawMap(goal, L);
+    // الخريطة الطويلة تظهر كنافذة حول مكاني، ثم تُفتح كاملة
+    if (tab === 'a') {
+      const far = $('#far'), all = $('#all'), pin = () => { const m = /translate\([^,]+,\s*([\d.]+)px/.exec($('.pin.me', far).style.transform); return m ? +m[1] : 0; };
+      const near = () => { if (!far.classList.contains('open')) far.scrollTop = pin() - far.clientHeight / 2; }; near(); setTimeout(near, 1500);
+      all.onclick = () => { const open = far.classList.toggle('open'); all.setAttribute('aria-expanded', open); all.textContent = open ? 'ارجع إلى مكاني' : 'افتح الخريطة كاملة'; if (!open) { near(); far.scrollIntoView({ block: 'center' }); } };
+    }
     $$('[data-t]').forEach((b) => { b.onclick = () => { tab = b.dataset.t; race(); }; });
     $$('.lane,.pin').forEach((b) => { b.onclick = () => go(b.dataset.id === me.id ? 'me' : 'p-' + b.dataset.id); });
     if ($('#go')) $('#go').onclick = () => go('play'); $('#inv').onclick = invite;
