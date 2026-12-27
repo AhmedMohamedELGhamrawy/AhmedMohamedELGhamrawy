@@ -41,3 +41,15 @@ assert.equal(call({ a: 'join', g: A.g, n: 'أحمد', pin: '0000' }).error, 'loc
 now += 16 * 6e4; const A2 = call({ a: 'join', g: A.g, n: 'أحمد', pin: '1234' }); assert(A2.ok && A2.id === A.id);
 const pl = JSON.parse(db['p:' + A.g + ':' + A.id].v); assert(!JSON.stringify(pl).includes('1234"')); assert.equal(pl.tok[0], crypto.createHash('sha256').update(A2.token).digest('hex'));
 console.log('كل اختبارات المحرك نجحت');
+// درس اليوم: الأسئلة مقفولة حتى يُشاهد المقطع أو يُقرأ الملخص
+{
+  const V = C.map((c, i) => ({ ...c, v: { n: i + 1, yt: 'x', s: 100, e: 400, title: 't', place: 'p', sum: 'ملخص' } })); let D = {}, t = Date.parse('2027-01-02T10:00:00Z');
+  const go = (q) => { const x = engine(q, Object.values(D), t, V, '2027-01-01'); x.writes.forEach((w) => { D[w.k] = w; }); return x.res; };
+  const u = go({ a: 'create', t: 'الصحاب', n: 'أحمد', pin: '1234' }), me = (q) => go({ g: u.g, id: u.id, token: u.token, ...q });
+  assert(me({ a: 'photo', img: 'data:image/jpeg;base64,/9j/AAAA' }).state.ls); assert.equal(me({ a: 'start' }).error, 'lesson'); assert.equal(me({ a: 'answer', s: 0, v: [] }).error, 'nostart');
+  let x = me({ a: 'lesson' }); assert(x.ok && !x.seen && x.lesson.sum); assert(!JSON.stringify(x).includes('"i"')); assert.equal(me({ a: 'start' }).error, 'lesson'); assert.equal(me({ a: 'answer', s: 0, v: [] }).error, 'stage');
+  assert.equal(me({ a: 'seen', how: 'r' }).error, 'early'); assert.equal(me({ a: 'seen', how: 'z' }).error, 'bad'); assert.equal(me({ a: 'start' }).error, 'lesson');
+  t += 31000; assert.equal(me({ a: 'seen', how: 'v' }).error, 'early'); assert(me({ a: 'seen', how: 'r' }).ok); x = me({ a: 'start' }); assert.equal(x.puzzle.left, 60); assert.equal(me({ a: 'lesson' }).seen, 'r');
+  t += 864e5; me({ a: 'lesson' }); t += 181000; assert(me({ a: 'seen', how: 'v' }).ok); assert(me({ a: 'start' }).puzzle);
+}
+console.log('اختبارات درس اليوم نجحت');

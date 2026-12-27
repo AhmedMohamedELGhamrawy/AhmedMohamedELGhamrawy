@@ -1,7 +1,7 @@
 // محرك سباق القافلة: دالة واحدة بلا مكتبات، تعمل داخل عقدة Code في n8n وفي الاختبار المحلي.
 // rows: صفوف المجموعة {k, grp, kind, v}. ترجع {res, writes}.
 function engine(req, rows, now, CONTENT, START_DAY) {
-  const LIMIT = 60, GRACE = 4, MAX_PLAYERS = 40, TRIES = 3, HINT_COST = 20, FREE = 2; // تلميحان ظاهران من البداية
+  const LIMIT = 60, GRACE = 4, MAX_PLAYERS = 40, TRIES = 3, HINT_COST = 20, FREE = 2, READ = 30; // تلميحان ظاهران من البداية
   const writes = [];
   const out = (res) => ({ res, writes });
   const fail = (error) => out({ ok: false, error });
@@ -114,7 +114,7 @@ function engine(req, rows, now, CONTENT, START_DAY) {
         days: set.size, best: my.reduce((a, d) => Math.max(a, total(d)), 0), hist,
       };
     });
-    return { t: group.v.t, g: grp, day: today, lv: CONTENT[idx(today)].l || 2, wd: tn - weekStart + 1, left: hi, players: list };
+    return { t: group.v.t, g: grp, day: today, lv: CONTENT[idx(today)].l || 2, ls: CONTENT[idx(today)].v ? 1 : 0, wd: tn - weekStart + 1, left: hi, players: list };
   };
   if (req.a === 'state') return out({ ok: true, state: state() });
   // الصور في صفوف منفصلة، وتُطلب مرة واحدة فقط عند تغيّرها
@@ -128,12 +128,12 @@ function engine(req, rows, now, CONTENT, START_DAY) {
   if (!me.ph) return fail('photo'); // لا لعب بلا صورة
 
   // ---------- تحدي اليوم ----------
-  // من بدأ قبل منتصف الليل يكمل يومه نفسه لعشر دقائق
+  // من بدأ قبل منتصف الليل يكمل يومه نفسه لنصف ساعة
   let day = today;
   const wants = clean(req.day);
   if (wants && wants !== today && num(wants) === tn - 1) {
     const y = plays.find((d) => d.id === me.id && d.day === wants && !d.done);
-    if (y && now - y.t0 < 10 * 6e4) day = wants;
+    if (y && now - y.t0 < 30 * 6e4) day = wants;
   }
   const C = CONTENT[idx(day)], pkey = 'd:' + grp + ':' + me.id + ':' + day;
   let P = plays.find((d) => d.id === me.id && d.day === day);
@@ -160,8 +160,22 @@ function engine(req, rows, now, CONTENT, START_DAY) {
   };
   const summary = () => ({ done: true, day, sc: P.sc, oks: P.ok, bonus: P.bonus, total: total(P), streak: streakTo(doneDays(me.id), num(day)), reveals: [0, 1].map(reveal), state: state() });
 
+  const fresh = () => { P = { id: me.id, day, s: 0, t0: now, t: [], sc: [], ok: [], m: [], h: 0, g: 0, done: false, bonus: 0 }; plays.push(P); };
+  // ---------- درس اليوم: الأسئلة مقفولة حتى يُشاهد المقطع أو يُقرأ الملخص ----------
+  if (C.v && (req.a === 'lesson' || req.a === 'seen')) {
+    if (!P) { fresh(); save(); }
+    // أقل زمن مقبول منذ فتح الدرس: المقطع بسرعة ١٫٥ على الأكثر، أو نصف دقيقة للملخص
+    const need = { v: Math.floor((C.v.e - C.v.s) * 0.6), r: READ }, gone = (now - P.t0) / 1000;
+    if (req.a === 'seen' && !P.seen) {
+      if (!need[req.how]) return fail('bad');
+      if (gone < need[req.how]) return out({ ok: false, error: 'early', wait: Math.ceil(need[req.how] - gone) });
+      P.seen = req.how; save();
+    }
+    return out({ ok: true, seen: P.seen || (P.t.length ? 'v' : ''), lesson: { ...C.v, day, of: CONTENT.length, read: READ } });
+  }
   if (req.a === 'start') {
-    if (!P) { P = { id: me.id, day, s: 0, t0: now, t: [], sc: [], ok: [], m: [], h: 0, g: 0, done: false, bonus: 0 }; plays.push(P); }
+    if (C.v && !(P && (P.done || P.seen || P.t.length))) return fail('lesson');
+    if (!P) fresh();
     if (P.done) return out({ ok: true, ...summary() });
     if (!P.t[P.s]) { P.t[P.s] = now; save(); }
     return out({ ok: true, puzzle: puzzle(), sc: P.sc });

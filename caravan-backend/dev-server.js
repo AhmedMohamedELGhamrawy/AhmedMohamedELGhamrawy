@@ -1,6 +1,6 @@
 // تشغيل محلي للتجربة: node caravan-backend/dev-server.js  ثم افتح http://localhost:8099
 const http = require('http'), fs = require('fs'), path = require('path'), engine = require('./engine.js');
-const C = JSON.parse(fs.readFileSync(path.join(__dirname, 'private/content.json'))), db = {}, docs = path.join(__dirname, '../docs');
+const C = JSON.parse(fs.readFileSync(process.argv[2] || path.join(__dirname, 'private/content.json'))), db = {}, docs = path.join(__dirname, '../docs');
 const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 let shift = 0;
 http.createServer((q, s) => {
