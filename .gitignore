@@ -4,3 +4,6 @@ ios/DerivedData/
 *.ipa
 *.p8
 .DS_Store
+
+# إجابات سباق القافلة: لا تُرفع لأن المستودع عام
+caravan-backend/private/
