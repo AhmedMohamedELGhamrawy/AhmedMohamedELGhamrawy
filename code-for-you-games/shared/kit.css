@@ -1,0 +1,33 @@
+/* الشكل المشترك بين ألعاب المستويات 2 و3 و4 */
+:root{color-scheme:light;--bg:#ffc52e;--ink:#14292b;--panel:#fff;--acc:#0f7a78;--accink:#fff;--soft:#ffe9ad;--deep:#e9a900}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",Tahoma,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,.f{font-family:"Readex Pro",Tahoma,sans-serif;line-height:1.25}
+button,.cta{font-weight:600;font-size:16px;color:inherit;border:0;background:var(--panel);min-height:46px;min-width:46px;padding:4px 16px;border-radius:13px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #14292b;outline-offset:2px;box-shadow:0 0 0 2px #fff}
+button:disabled{opacity:.45;cursor:default}
+.big{background:var(--acc);color:var(--accink);font-size:19px;min-height:56px;padding:0 28px;box-shadow:0 4px 0 #0004}.big:active{translate:0 3px;box-shadow:0 1px 0 #0004}
+input{font:600 16px "IBM Plex Sans Arabic",Tahoma,sans-serif;color:#14292b;background:#fff;border:2px solid #9db4b4;border-radius:10px;min-height:44px;padding:0 10px;width:100%;user-select:text;-webkit-user-select:text}
+svg{display:block;max-width:100%}
+#top{display:flex;gap:8px;align-items:center;padding:8px 12px}#top h2{flex:1;font-size:18px}#top button{padding:4px 12px}
+#say{margin:0 12px 10px;background:#fff;color:#14292b;border-radius:14px;padding:9px 14px;font-weight:600;display:flex;gap:10px;align-items:center}
+#say span{flex:1}#say button{background:var(--soft);color:#14292b;min-height:40px;font-size:14px;padding:4px 12px;flex:none}#say.bad{background:#ffe0d6;color:#7a1f06}#say.good{background:#d8f5df;color:#0d4a22}
+#g{flex:1;min-height:0;overflow:auto;padding:0 12px 14px;width:100%;max-width:1160px;margin-inline:auto}
+#home{flex:1;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:18px;padding:16px;width:100%;max-width:1160px;margin-inline:auto}
+#home .art{max-height:42vh;display:grid;place-items:center}#home .art svg{max-height:42vh;width:100%}
+#home .tx{display:grid;gap:12px;max-width:560px;width:100%;margin-inline:auto}#home h1{font-size:clamp(32px,8vw,50px)}
+#home .lv{font-weight:700;font-size:16px}
+#map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#map button{display:grid;gap:3px;justify-items:center;padding:8px 4px;font-size:14px;color:#14292b}#map b{font-size:19px}#map .next{outline:4px solid var(--acc)}
+.st{display:flex;gap:1px;direction:ltr}.st svg{width:14px;height:14px;fill:#14292b30}.st .y{fill:#f0a400}
+.lnk{display:flex;gap:16px;flex-wrap:wrap}.lnk a{color:inherit;font-weight:600;min-height:44px;display:flex;align-items:center}
+#win{position:fixed;inset:0;background:#10232599;z-index:30;display:grid;place-items:center;padding:14px;overflow:auto}
+#win>div{background:#fff;color:#14292b;border-radius:22px;padding:22px;max-width:440px;width:100%;display:grid;gap:12px;text-align:center}
+#win .st{justify-content:center;gap:6px}#win .st svg{width:50px;height:50px}#win .st svg:not(.y){fill:#dfe7e6}
+.idea{background:#eef4f3;border-radius:14px;padding:12px}.row{display:flex;gap:8px;flex-wrap:wrap}.row .big{flex:1}#win .alt{background:#e3edec}
+.cta{display:grid;place-items:center;background:#0f7a78;color:#fff;text-decoration:none;font-family:"Readex Pro",Tahoma,sans-serif}
+.shake{animation:sh .32s 2}@keyframes sh{25%{translate:6px}75%{translate:-6px}}
+.pop{animation:po .3s}@keyframes po{0%{scale:.6}70%{scale:1.07}}
+@media(min-width:800px){#home{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:36px}#home .art,#home .art svg{max-height:74vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
