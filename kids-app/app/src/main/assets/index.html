@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أبطال الإجازة</title>
+<style>
+:root{--ink:#17323d;--deep:#1f4e5f;--sun:#ffc83d;--paper:#eef4f3;--soft:#5b7580;--ok:#1d7a52;--line:#d5e2e0;--bad:#b23a3a}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:18px/1.5 system-ui,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:14px;padding:10px 18px;min-height:48px;background:#fff;font-weight:700;cursor:pointer}
+button:active{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff}
+header{background:var(--deep);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+header h1{font-size:24px;flex:1;min-width:0;overflow-wrap:anywhere}
+header button{background:rgba(255,255,255,.16);color:#fff}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+h2{font-size:21px;margin:28px 0 10px}
+h2:first-child{margin-top:0}
+p.hint{color:var(--soft);font-size:16px;margin:4px 0 10px}
+.go{background:var(--sun)}.deep{background:var(--deep);color:#fff}.bad{color:var(--bad)}
+.wide{width:100%;margin-top:14px;min-height:58px;font-size:20px}
+.kids{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.kid{padding:26px 16px;border-radius:24px;font-size:26px;display:block;color:var(--ink);overflow-wrap:anywhere}
+.kid .av{font-size:68px;line-height:1.2;display:block}
+.kid small{display:block;font-size:17px;font-weight:500}
+.stars{background:var(--sun);color:var(--ink);border-radius:99px;padding:6px 16px;font-weight:800;white-space:nowrap}
+.bar{height:16px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0 20px}
+.bar i{display:block;height:100%;background:var(--sun)}
+.row{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.row .ic{font-size:34px}
+.row .tx{flex:1;min-width:140px;font-weight:700;overflow-wrap:anywhere}
+.row .tx small{display:block;font-weight:500;color:var(--soft);font-size:15px}
+.done{color:var(--ok);font-weight:700}
+.box{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.box label{display:block;font-weight:700;margin:10px 0 4px}
+.box label:first-child{margin-top:0}
+.pair{display:flex;gap:10px;flex-wrap:wrap}.pair>*{flex:1;min-width:120px}
+.box p:empty{height:12px}
+.warn{background:#fff3cf}
+.tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{flex:1;white-space:nowrap}
+.tabs .on{background:var(--deep);color:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:18px auto}
+.pad button{font-size:26px;min-height:64px}
+.dots{text-align:center;font-size:34px;letter-spacing:10px;direction:ltr;min-height:52px}
+.center{text-align:center}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:14px;max-width:90vw;display:none;z-index:9}
+.fly{position:fixed;font-size:34px;pointer-events:none;top:-50px;animation:fall 1.8s ease-in forwards;z-index:8}
+@keyframes fall{to{transform:translateY(110vh) rotate(300deg)}}
+@media(prefers-reduced-motion:reduce){.fly{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+'use strict';
+// In a plain browser (development) a small stand-in replaces the Android bridge.
+var N = window.Native || {
+  load:function(){return localStorage.abtal||''}, save:function(s){localStorage.abtal=s},
+  status:function(){return '{"arabic":true,"battery":true,"notif":true,"next":0}'}, say:function(){},testCall:function(){},
+  hasVoice:function(){return false},record:function(){},stopRecord:function(){onRecorded(true)},playVoice:function(){},deleteVoice:function(){},
+  notifyParent:function(){},linkTelegram:function(){onLinked(false,'error')},share:function(){},askNotif:function(){},askBattery:function(){},installArabic:function(){}
+};
+var COLORS=['#ffd9a8','#bfe3f5','#cdebc5','#f6cfe0','#ddd3f7'], AV={m:['🦁','🚀','🐯','⚽','🦖'],f:['🦋','🌸','🐱','🎨','🦄']};
+var TASKS=[['🛏️','ترتيب السرير',1],['🪥','غسيل السنان',1],['🕌','الصلاة في وقتها',3],['📖','قراءة 10 دقايق',2],['🧹','المساعدة في البيت',2],['🏃','رياضة ربع ساعة',2]];
+var IDEAS=[['✈️','عمل طيارة ورق وتجربة تطير لحد فين',2],['🎨','رسم مكان نفسك تزوره',2],['🌱','زرع نبتة وتسميتها',3],['🍳','المساعدة في عمل أكلة جديدة',3],['📞','مكالمة لحد من القرايب للاطمئنان عليه',2],['🧩','اختراع لعبة وتعليمها للعيلة',3],['📚','حكاية قصة من تأليفك',3],['🔤','تعلم خمس كلمات إنجليزي جديدة',2],['🧸','اختيار لعبة قديمة للتبرع بيها',3],['🏰','بناء أعلى برج من أي حاجة في البيت',2]];
+var REWARDS=[['اختيار فيلم السهرة',10],['آيس كريم',15],['خروجة على ذوقك',40]];
+var S, view={p:'home'}, pinBuf='', rec=null, idea=0;
+
+function id(){return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function two(n){return (n<10?'0':'')+n}
+function key(d){d=d||new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+function clock(ms){var d=new Date(ms),h=d.getHours();return (h%12||12)+':'+two(d.getMinutes())+(h<12?' ص':' م')}
+function stars(n){return n===1?'نجمة':n===2?'نجمتين':n+(n>=3&&n<=10?' نجوم':' نجمة')}
+function kid(i){return S.kids.filter(function(k){return k.id===i})[0]}
+function g(k,m,f){return k.g==='f'?f:m}
+function save(re){N.save(JSON.stringify(S),!!re)}
+function newKid(name,gn){var n=S.kids.length;return {id:id(),name:name,g:gn,color:COLORS[n%5],av:AV[gn][n%5],stars:0,extra:{},tasks:TASKS.map(function(t){return {id:id(),i:t[0],t:t[1],p:t[2]}})}}
+function logOf(k,day){day=day||key();var d=S.log[day]||(S.log[day]={});return d[k.id]||(d[k.id]={})}
+function today(k){return k.tasks.concat(k.extra[key()]||[])}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},3200)}
+function party(){for(var i=0;i<16;i++){(function(){var e=document.createElement('span');e.className='fly';e.textContent=['⭐','🎉','🌟'][i%3];e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(function(){e.remove()},2600)})()}}
+function waiting(){var o=[];Object.keys(S.log).sort().forEach(function(d){S.kids.forEach(function(k){var l=S.log[d][k.id]||{};Object.keys(l).forEach(function(t){if(l[t].s==='wait')o.push({d:d,k:k,id:t,e:l[t]})})})});return o}
+function prune(){var c=new Date();c.setDate(c.getDate()-60);c=key(c);Object.keys(S.log).forEach(function(d){if(d<c)delete S.log[d]});S.kids.forEach(function(k){Object.keys(k.extra).forEach(function(d){if(d<c)delete k.extra[d]})})}
+
+function btn(act,label,cls,arg){return '<button data-act="'+act+'"'+(arg!=null?' data-arg="'+esc(arg)+'"':'')+' class="'+(cls||'')+'">'+label+'</button>'}
+function head(t,right){return '<header>'+(view.p==='home'||view.p==='setup'?'':btn('home','رجوع'))+'<h1>'+t+'</h1>'+(right||'')+'</header>'}
+function opts(list,v){return list.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>'}).join('')}
+
+var V={
+setup:function(){return head('أهلًا بيك في أبطال الإجازة')+'<main><h2>مين الأبطال؟</h2>'+
+  S.kids.map(function(k){return '<div class="row"><span class="ic">'+k.av+'</span><span class="tx">'+esc(k.name)+'</span>'+btn('delKid','مسح','bad',k.id)+'</div>'}).join('')+addKidBox()+
+  '<h2>الرقم السري لولي الأمر</h2><div class="box"><label for="pin">4 أرقام، من غيرهم الأولاد مش هيقدروا يدخلوا صفحتك</label><input id="pin" inputmode="numeric" maxlength="4" type="password" autocomplete="off"></div>'+btn('finish','يلا نبدأ','go wide')+'</main>'},
+home:function(){return head('أبطال الإجازة',btn('parent','ولي الأمر'+(waiting().length+S.requests.length?' ('+(waiting().length+S.requests.length)+')':'')))+'<main><h2>مين هنا؟</h2><div class="kids">'+
+  S.kids.map(function(k){var l=logOf(k),t=today(k),n=t.filter(function(x){return l[x.id]}).length;
+    return '<button class="kid" data-act="kid" data-arg="'+k.id+'" style="background:'+k.color+'"><span class="av">'+k.av+'</span>'+esc(k.name)+'<small>خلص '.replace('خلص',g(k,'خلص','خلصت'))+n+' من '+t.length+' النهارده</small><small>⭐ '+k.stars+'</small></button>'}).join('')+'</div></main>'},
+kid:function(){var k=kid(view.k),l=logOf(k),t=today(k),n=t.filter(function(x){return l[x.id]}).length,s=S.ideas[idea%S.ideas.length];
+  return head(k.av+' '+esc(k.name),'<span class="stars">⭐ '+k.stars+'</span>')+'<main><h2>مهام النهارده: '+n+' من '+t.length+'</h2><div class="bar"><i style="width:'+(t.length?n/t.length*100:0)+'%"></i></div>'+
+  t.map(function(x){var e=l[x.id];return '<div class="row"><span class="ic">'+x.i+'</span><span class="tx">'+esc(x.t)+'<small>'+stars(x.p)+'</small></span>'+(!e?btn('done','خلصت!','go',x.id):e.s==='ok'?'<span class="done">✓ اتحسبت</span>':'<span class="done">مستنية ولي الأمر</span>')+'</div>'}).join('')+
+  (s?'<h2>'+g(k,'عايز تجرب','عايزة تجربي')+' حاجة جديدة؟</h2><div class="row"><span class="ic">'+s.i+'</span><span class="tx">'+esc(s.t)+'<small>'+stars(s.p)+'</small></span>'+btn('nextIdea','غيرها')+btn('takeIdea','هجربها','deep')+'</div>':'')+
+  '<h2>المكافآت</h2>'+S.rewards.map(function(r){var asked=S.requests.some(function(q){return q.kid===k.id&&q.r===r.id});return '<div class="row"><span class="ic">🎁</span><span class="tx">'+esc(r.t)+'<small>'+(k.stars>=r.c?stars(r.c):'باقي '+stars(r.c-k.stars))+'</small></span>'+(asked?'<span class="done">مستنية ولي الأمر</span>':k.stars>=r.c?btn('ask',g(k,'عايزها','عايزاها'),'go',r.id):'')+'</div>'}).join('')+'</main>'},
+pin:function(){return head('الرقم السري')+'<main class="center"><p>صفحة ولي الأمر</p><div class="dots">'+'●'.repeat(pinBuf.length)+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(function(x){return x===''?'<span></span>':btn('digit',x,'',x)}).join('')+'</div></main>'},
+parent:function(){var tabs=[['review','المراجعة'],['report','التقرير'],['kids','الأولاد'],['set','الإعدادات']];
+  return head('ولي الأمر')+'<main><div class="tabs">'+tabs.map(function(t){return btn('tab',t[1],view.t===t[0]?'on':'',t[0])}).join('')+'</div>'+T[view.t]()+'</main>'}
+};
+function addKidBox(){return '<div class="box"><label for="kn">اسم الطفل</label><input id="kn" maxlength="30" autocomplete="off"><label for="kg">ولد ولا بنت؟</label><select id="kg">'+opts([['m','ولد'],['f','بنت']])+'</select><p></p>'+btn('addKid','إضافة','deep')+'</div>'}
+var T={
+review:function(){var w=waiting(),o='';
+  o+='<h2>مهام مستنية موافقتك</h2>'+(w.length?w.map(function(x){var a=x.d+'|'+x.k.id+'|'+x.id;return '<div class="row"><span class="ic">'+x.k.av+'</span><span class="tx">'+esc(x.e.t)+'<small>'+esc(x.k.name)+'، '+(x.d===key()?'':x.d+' ')+clock(x.e.at)+'، '+stars(x.e.p)+'</small></span>'+btn('reject','لسه','bad',a)+btn('approve','تمام','go',a)+'</div>'}).join('')+(w.length>1?btn('approveAll','موافقة على الكل','deep'):''):'<p class="hint">مفيش حاجة مستنية. أول ما حد يدوس «خلصت» هتظهر هنا.</p>');
+  o+='<h2>طلبات المكافآت</h2>'+(S.requests.length?S.requests.map(function(q){var k=kid(q.kid);return '<div class="row"><span class="ic">🎁</span><span class="tx">'+esc(q.t)+'<small>'+esc(k.name)+'، '+stars(q.c)+' من '+k.stars+'</small></span>'+btn('deny','مش دلوقتي','bad',q.id)+btn('grant','اتسلمت','go',q.id)+'</div>'}).join(''):'<p class="hint">مفيش طلبات.</p>');return o},
+report:function(){var o='<h2>النهارده</h2>';S.kids.forEach(function(k){var l=logOf(k);o+='<div class="box"><b>'+k.av+' '+esc(k.name)+'</b>'+today(k).map(function(x){var e=l[x.id];return '<div>'+(e?'✅':'⬜')+' '+esc(x.t)+(e?' <small>('+clock(e.at)+')</small>':'')+'</div>'}).join('')+'</div>'});
+  o+=btn('share','إرسال التقرير على واتساب أو غيره','go wide')+'<h2>آخر 7 أيام</h2>';for(var i=0;i<7;i++){var d=new Date();d.setDate(d.getDate()-i);var dk=key(d);o+='<div class="row"><span class="tx">'+d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</span>'+S.kids.map(function(k){return '<span>'+esc(k.name)+': '+Object.keys((S.log[dk]||{})[k.id]||{}).length+'</span>'}).join('')+'</div>'}return o},
+kids:function(){return S.kids.map(function(k){var v=N.hasVoice(k.id);return '<h2>'+k.av+' '+esc(k.name)+'</h2><div class="box"><b>نداء بصوتك</b><p class="hint">سجل مثلًا: «يا '+esc(k.name)+'، تعالى شوف وراك إيه!» وهيشتغل قبل كل نداء. لحد 15 ثانية.</p><div class="pair">'+(rec===k.id?btn('recStop','إيقاف وحفظ','bad',k.id):btn('rec',v?'تسجيل من جديد':'تسجيل','deep',k.id))+(v&&rec!==k.id?btn('play','تشغيل','',k.id)+btn('delVoice','مسح التسجيل','bad',k.id):'')+'</div></div>'+
+  k.tasks.map(function(t){return '<div class="row"><span class="ic">'+t.i+'</span><span class="tx">'+esc(t.t)+'<small>'+stars(t.p)+'</small></span>'+btn('delTask','مسح','bad',k.id+'|'+t.id)+'</div>'}).join('')+
+  '<div class="box"><label for="t'+k.id+'">مهمة جديدة كل يوم</label><input id="t'+k.id+'" maxlength="80" placeholder="مثلًا: مراجعة جدول الضرب"><label for="p'+k.id+'">النجوم</label><select id="p'+k.id+'">'+opts([1,2,3,4,5,10].map(function(n){return [n,n]}),2)+'</select><p></p>'+btn('addTask','إضافة المهمة','deep',k.id)+'</div>'+btn('delKid','مسح '+esc(k.name)+' وكل بياناته'.replace('بياناته',g(k,'بياناته','بياناتها')),'bad',k.id)}).join('')+'<h2>إضافة طفل</h2>'+addKidBox()},
+set:function(){var s=S.settings,st=JSON.parse(N.status()),o='';
+  if(!st.arabic)o+='<div class="box warn"><b>الصوت العربي مش موجود على التابلت</b><p>من غيره هتسمعوا التنبيه وتسجيلك بس.</p>'+btn('arabic','تنزيل الصوت العربي','deep')+'</div>';
+  if(!st.notif)o+='<div class="box warn"><b>الإشعارات مقفولة</b><p></p>'+btn('notif','السماح بالإشعارات','deep')+'</div>';
+  if(!st.battery)o+='<div class="box warn"><b>توفير البطارية ممكن يوقف النداء</b><p></p>'+btn('battery','السماح بالعمل في الخلفية','deep')+'</div>';
+  o+='<h2>النداء</h2><div class="box"><label for="on">النداء بالصوت</label><select id="on" data-set="on">'+opts([['true','شغال'],['false','مقفول']],s.on)+'</select><label for="every">كل قد إيه؟</label><select id="every" data-set="every">'+opts([[15,'كل ربع ساعة'],[30,'كل نص ساعة'],[60,'كل ساعة'],[90,'كل ساعة ونص'],[120,'كل ساعتين'],[180,'كل 3 ساعات']],s.every)+'</select><div class="pair"><div><label for="from">من (وقت الصحيان)</label><input id="from" type="time" data-set="from" value="'+s.from+'"></div><div><label for="to">لحد</label><input id="to" type="time" data-set="to" value="'+s.to+'"></div></div><p class="hint">'+(s.on&&st.next?'النداء الجاي '+new Date(st.next).toLocaleDateString('ar-EG',{weekday:'long'})+' الساعة '+clock(st.next):'')+'</p>'+btn('test','جرب النداء دلوقتي','go')+'</div>';
+  o+='<h2>المكافآت</h2>'+S.rewards.map(function(r){return '<div class="row"><span class="ic">🎁</span><span class="tx">'+esc(r.t)+'<small>'+stars(r.c)+'</small></span>'+btn('delReward','مسح','bad',r.id)+'</div>'}).join('')+'<div class="box"><label for="rt">مكافأة جديدة</label><input id="rt" maxlength="60"><label for="rc">بكام نجمة؟</label><input id="rc" type="number" min="1" max="999" value="20"><p></p>'+btn('addReward','إضافة المكافأة','deep')+'</div>';
+  o+='<h2>رسالة على موبايلك أول ما يخلصوا (اختياري)</h2><div class="box">'+(s.tg.chat?'<p class="done">✓ متوصل بتليجرام</p><div class="pair">'+btn('tgTest','رسالة تجربة','deep')+btn('tgOff','فصل','bad')+'</div>':'<p>1. افتح @BotFather في تليجرام على موبايلك وابعتله /newbot.<br>2. ابعت أي رسالة للبوت الجديد.<br>3. اكتب التوكن اللي BotFather بعتهولك هنا.</p><label for="tok">التوكن</label><input id="tok" dir="ltr" autocomplete="off" value="'+esc(s.tg.token)+'"><p></p>'+btn('tgLink','ربط','deep'))+'</div>';
+  return o}
+};
+function render(){if((view.p==='kid')&&!kid(view.k))view={p:'home'};document.getElementById('app').innerHTML=V[view.p]()}
+function go(v){view=v;render();scrollTo(0,0)}
+function val(i){var e=document.getElementById(i);return e?e.value.trim():''}
+function split(a){return a.split('|')}
+function approve(a){var p=split(a),k=kid(p[1]),e=S.log[p[0]][p[1]][p[2]];if(e.s==='wait'){e.s='ok';k.stars+=e.p}}
+function latin(s){return s.replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632})}
+var armed='';
+function sure(k,b){if(armed===k){armed='';return true}armed=k;b.textContent='متأكد؟ دوس تاني';setTimeout(function(){if(armed===k){armed='';if(b.isConnected)render()}},3500);return false}
+
+var A={
+home:function(){pinBuf='';if(rec){N.stopRecord();rec=null}go({p:S.pin?'home':'setup'})},
+kid:function(a){idea=Math.floor(Math.random()*S.ideas.length);go({p:'kid',k:a});var k=kid(a);N.say('أهلًا يا '+k.name)},
+parent:function(){pinBuf='';go({p:'pin'})},
+digit:function(a){if(a==='⌫')pinBuf=pinBuf.slice(0,-1);else pinBuf+=a;if(pinBuf.length>=4){var ok=pinBuf===S.pin;pinBuf='';if(ok)return go({p:'parent',t:'review'});toast('الرقم غلط، جرب تاني')}render()},
+tab:function(a){if(rec){N.stopRecord();rec=null}go({p:'parent',t:a})},
+addKid:function(){var n=val('kn');if(!n)return toast('اكتب الاسم الأول');var p=val('pin');S.kids.push(newKid(n,val('kg')));save(true);render();if(p)document.getElementById('pin').value=p},
+delKid:function(a,b){if(!sure('k'+a,b))return;S.kids=S.kids.filter(function(k){return k.id!==a});S.requests=S.requests.filter(function(q){return q.kid!==a});N.deleteVoice(a);save(true);render()},
+finish:function(){var p=latin(val('pin'));if(val('kn'))A.addKid();if(!S.kids.length)return toast('ضيف طفل واحد على الأقل');if(!/^\d{4}$/.test(p))return toast('الرقم السري لازم 4 أرقام');S.pin=p;save(true);go({p:'parent',t:'set'});N.askNotif()},
+done:function(a){var k=kid(view.k),t=today(k).filter(function(x){return x.id===a})[0],l=logOf(k);if(!t||l[a])return;l[a]={s:'wait',at:Date.now(),t:t.t,p:t.p};save();render();party();
+  var left=today(k).filter(function(x){return !l[x.id]}).length;N.say(left?'برافو يا '+k.name+'! '+g(k,'خلصت ','خلصتي ')+t.t:'هايل يا '+k.name+'! '+g(k,'خلصت كل مهامك النهارده، انت بطل','خلصتي كل مهامك النهارده، انتي بطلة'));
+  N.notifyParent('✅ '+k.name+' '+g(k,'خلص','خلصت')+': '+t.t+(left?'\nباقي: '+left:'\n🎉 كل مهام النهارده خلصت!'))},
+nextIdea:function(){idea++;render();N.say(S.ideas[idea%S.ideas.length].t)},
+takeIdea:function(){var k=kid(view.k),s=S.ideas[idea%S.ideas.length],d=k.extra[key()]||(k.extra[key()]=[]);if(d.some(function(x){return x.t===s.t}))return toast('موجودة في مهامك');d.push({id:id(),i:s.i,t:s.t,p:s.p});idea++;save();render();scrollTo(0,0);toast('اتضافت لمهام النهارده')},
+ask:function(a){var k=kid(view.k),r=S.rewards.filter(function(x){return x.id===a})[0];S.requests.push({id:id(),kid:k.id,r:r.id,t:r.t,c:r.c});save();render();N.notifyParent('🎁 '+k.name+' '+g(k,'طلب','طلبت')+' مكافأة: '+r.t)},
+approve:function(a){approve(a);save();render()},
+approveAll:function(){waiting().forEach(function(x){approve(x.d+'|'+x.k.id+'|'+x.id)});save();render()},
+reject:function(a){var p=split(a);delete S.log[p[0]][p[1]][p[2]];save();render()},
+grant:function(a){var q=S.requests.filter(function(x){return x.id===a})[0],k=kid(q.kid);if(k.stars<q.c)return toast('النجوم مش كفاية');k.stars-=q.c;A.deny(a)},
+deny:function(a){S.requests=S.requests.filter(function(x){return x.id!==a});save();render()},
+share:function(){N.share('تقرير أبطال الإجازة '+key()+'\n'+S.kids.map(function(k){var l=logOf(k);return '\n'+k.name+' (⭐ '+k.stars+')\n'+today(k).map(function(x){return (l[x.id]?'✅ ':'⬜ ')+x.t}).join('\n')}).join('\n'))},
+rec:function(a){rec=a;render();N.record(a)},recStop:function(){N.stopRecord()},play:function(a){N.playVoice(a)},delVoice:function(a,b){if(sure('v'+a,b)){N.deleteVoice(a);render()}},
+addTask:function(a){var t=val('t'+a);if(!t)return toast('اكتب المهمة الأول');kid(a).tasks.push({id:id(),i:'⭐',t:t,p:+val('p'+a)});save();render()},
+delTask:function(a){var p=split(a),k=kid(p[0]);k.tasks=k.tasks.filter(function(t){return t.id!==p[1]});save();render()},
+addReward:function(){var t=val('rt'),c=Math.floor(+latin(val('rc')));if(!t||!(c>0))return toast('اكتب المكافأة وعدد النجوم');S.rewards.push({id:id(),t:t,c:c});save();render()},
+delReward:function(a){S.rewards=S.rewards.filter(function(r){return r.id!==a});save();render()},
+test:function(){N.testCall()},arabic:function(){N.installArabic()},notif:function(){N.askNotif()},battery:function(){N.askBattery()},
+tgLink:function(){S.settings.tg.token=val('tok');save();toast('لحظة واحدة...');N.linkTelegram(S.settings.tg.token)},
+tgTest:function(){N.notifyParent('👋 أبطال الإجازة متوصل بموبايلك');toast('اتبعتت، بص على موبايلك')},
+tgOff:function(){S.settings.tg={token:'',chat:''};save();render()}
+};
+function onRecorded(ok){rec=null;render();toast(ok?'التسجيل اتحفظ':ok===null?'اسمح بالميكروفون ودوس تسجيل تاني':'التسجيل ماتحفظش، جرب تاني')}
+function onLinked(ok,v){if(ok){S.settings.tg.chat=v;save();render();toast('اتوصل بتليجرام')}else toast(v==='empty'?'ابعت رسالة للبوت من موبايلك الأول':'التوكن غلط أو مفيش إنترنت')}
+function refresh(){var e=document.activeElement;if(rec||(e&&/INPUT|SELECT/.test(e.tagName))||view.p==='setup')return;render()}
+function goBack(){if(view.p==='home'||view.p==='setup')return false;A.home();return true}
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-act]');if(b)A[b.dataset.act](b.dataset.arg,b)});
+document.addEventListener('change',function(ev){var f=ev.target.dataset.set;if(!f)return;var v=ev.target.value,s=S.settings;
+  if(f==='from'||f==='to'){if(!v||(f==='from'?v>=s.to:v<=s.from)){toast('وقت النهاية لازم يكون بعد البداية');return render()}s[f]=v}else s[f]=f==='on'?v==='true':+v;save(true);render()});
+try{S=JSON.parse(N.load())}catch(e){S=null}
+if(!S)S={pin:'',kids:[],log:{},requests:[],rewards:REWARDS.map(function(r){return {id:id(),t:r[0],c:r[1]}}),ideas:IDEAS.map(function(i){return {i:i[0],t:i[1],p:i[2]}}),settings:{on:true,every:60,from:'09:00',to:'21:00',tg:{token:'',chat:''}}};
+prune();go({p:S.pin?'home':'setup'});
+</script>
+</body>
+</html>

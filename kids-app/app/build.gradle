@@ -1,0 +1,37 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.elghamrawy.abtal'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.elghamrawy.abtal'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    // The key lives outside the repo: set ABTAL_KEYSTORE and ABTAL_KEYSTORE_PASS.
+    def ks = System.getenv('ABTAL_KEYSTORE')
+    if (ks) {
+        signingConfigs {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('ABTAL_KEYSTORE_PASS')
+                keyAlias 'abtal'
+                keyPassword System.getenv('ABTAL_KEYSTORE_PASS')
+            }
+        }
+        buildTypes { release { signingConfig signingConfigs.release } }
+    }
+    testOptions { unitTests.includeAndroidResources = true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'org.json:json:20240303'
+}
