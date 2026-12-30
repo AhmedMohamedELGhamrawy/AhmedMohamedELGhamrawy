@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+// بيانات التوقيع في keystore.properties، ومش بتترفع على GitHub
+def ks = new Properties()
+def ksFile = rootProject.file('keystore.properties')
+if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace 'com.codeforyou.games'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.codeforyou.games'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    // الألعاب نفسها بتتاخد من فولدر الموقع، عشان النسختين يفضلوا واحد
+    sourceSets.main.assets.srcDirs = ['../../code-for-you-games']
+    androidResources { ignoreAssetsPattern '!README.md' }
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['storePassword']
+            }
+        }
+    }
+    buildTypes { release { if (ksFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

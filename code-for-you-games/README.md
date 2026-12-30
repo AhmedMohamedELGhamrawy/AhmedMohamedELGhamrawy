@@ -15,5 +15,6 @@
 ## للتطوير
 - JavaScript عادي. `shared/kit.js` و`shared/kit.css` هما الأساس المشترك لمستويات 2 و3 و4، والمراحل نفسها في مصفوفة `LV` جوّه `game.js` بتاع كل مستوى.
 - المستوى الأول مستقل ومبني بـ Three.js r160 (رخصة MIT)، ومراحله في `level1/levels.js`.
-- الخطوط من Google Fonts.
+- الخطوط محفوظة في `shared/fonts`، فالألعاب ما بتطلبش أي حاجة من النت.
+- `privacy.html` هي سياسة الخصوصية المطلوبة لـ Google Play.
 - رقم الواتساب موجود في `index.html` و`level1/index.html` و`shared/kit.js`.

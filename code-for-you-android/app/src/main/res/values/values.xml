@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ألعاب Code for You</string>
+    <color name="ic_bg">#FFC52E</color>
+    <color name="deep">#0B3B3C</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/deep</item>
+        <item name="android:statusBarColor">@color/deep</item>
+        <item name="android:navigationBarColor">@color/deep</item>
+        <item name="android:colorAccent">#0F7A78</item>
+    </style>
+</resources>
